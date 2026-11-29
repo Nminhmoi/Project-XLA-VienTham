@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WebGIS UAV đa phổ — đồn điền cọ dầu Divo, Côte d'Ivoire: ảnh RGB/CIR/NDVI/NDRE, phát hiện cọ dầu YOLO và thống kê lớp phủ." />
+  <title>WebGIS UAV Đa Phổ · Divo, Côte d'Ivoire</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button id="sidebar-toggle" class="icon-btn" type="button"
+              aria-label="Mở/đóng bảng điều khiển" aria-expanded="false" aria-controls="sidebar">
+        <span class="icon-btn__bars" aria-hidden="true"></span>
+      </button>
+
+      <div class="brand">
+        <span class="brand__mark">XLA</span>
+        <div class="brand__text">
+          <h1>WebGIS UAV Đa Phổ</h1>
+          <p>Đồn điền cọ dầu · Divo, Côte d'Ivoire</p>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <span id="server-status" class="chip chip--idle" title="Trạng thái TiTiler">
+          <span class="chip__dot" aria-hidden="true"></span>
+          <span class="chip__label">Đang kết nối…</span>
+        </span>
+        <button id="btn-fit" class="btn btn--ghost" type="button" title="Thu phóng về vùng ảnh">
+          Về vùng ảnh
+        </button>
+      </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar" aria-label="Bảng điều khiển">
+      <section class="panel">
+        <h2 class="panel__title">Lớp bản đồ</h2>
+
+        <fieldset class="field-group">
+          <legend class="field-group__label">Nền</legend>
+          <label class="check-row">
+            <input type="radio" name="basemap" value="satellite" checked />
+            <span class="check-row__text">Google Satellite</span>
+          </label>
+          <label class="check-row">
+            <input type="radio" name="basemap" value="osm" />
+            <span class="check-row__text">OpenStreetMap</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="field-group" id="raster-layers">
+          <legend class="field-group__label">Ảnh UAV (TiTiler)</legend>
+          <p class="field-group__hint" id="raster-hint">Đang tải cấu hình tile…</p>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend class="field-group__label">Lớp vectơ</legend>
+          <label class="check-row">
+            <input type="checkbox" id="toggle-yolo" checked />
+            <span class="check-row__text">
+              Cọ dầu (YOLO)
+              <span class="check-row__meta" id="yolo-count">—</span>
+            </span>
+            <span class="swatch swatch--palm" aria-hidden="true"></span>
+          </label>
+        </fieldset>
+
+        <div class="slider-block">
+          <div class="slider-block__head">
+            <label for="opacity">Độ mờ ảnh UAV</label>
+            <output id="opacity-value" for="opacity">100%</output>
+          </div>
+          <input id="opacity" type="range" min="20" max="100" step="5" value="100" />
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title">Chú giải</h2>
+        <div id="legend" class="legend">
+          <p class="muted">Chọn một lớp ảnh để xem chú giải.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title">Hiện trạng lớp phủ</h2>
+        <div class="chart-wrap">
+          <canvas id="lulc-chart" aria-label="Biểu đồ tỷ lệ diện tích các lớp phủ" role="img"></canvas>
+          <div class="chart-center">
+            <strong id="lulc-total">—</strong>
+            <span>tổng diện tích hợp lệ</span>
+          </div>
+        </div>
+        <table class="data-table" id="lulc-table">
+          <thead>
+            <tr><th scope="col">Lớp phủ</th><th scope="col">Diện tích</th><th scope="col">Tỷ lệ</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="3" class="muted">Đang tải…</td></tr>
+          </tbody>
+        </table>
+        <p class="footnote" id="lulc-thresholds"></p>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel__title">Phát hiện cọ dầu</h2>
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat__label">Số cây</span>
+            <strong class="stat__value" id="palm-total">—</strong>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Mật độ</span>
+            <strong class="stat__value" id="palm-density">—<small>cây/ha</small></strong>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Diện tích</span>
+            <strong class="stat__value" id="palm-area">—<small>ha</small></strong>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Ø tán TB</span>
+            <strong class="stat__value" id="palm-diameter">—<small>m</small></strong>
+          </div>
+        </div>
+
+        <div class="confidence">
+          <div class="confidence__head">
+            <span>Độ tin cậy trung bình</span>
+            <strong id="conf-mean">—</strong>
+          </div>
+          <div class="confidence__bar"><span id="conf-bar"></span></div>
+          <p class="footnote" id="conf-note"></p>
+        </div>
+
+        <div class="chart-wrap chart-wrap--bar">
+          <canvas id="conf-chart" aria-label="Phân bố độ tin cậy phát hiện" role="img"></canvas>
+        </div>
+      </section>
+
+      <footer class="sidebar__footer">
+        <p>Dữ liệu: COG 5 band · YOLOv8n fine-tune <code>palm</code> · NDVI/LULC.</p>
+        <p>Ảnh nền © Google / OpenStreetMap. Kết quả AI chỉ mang tính tham khảo.</p>
+      </footer>
+    </aside>
+
+    <div id="sidebar-backdrop" class="backdrop" hidden></div>
+
+    <main id="map" aria-label="Bản đồ tương tác"></main>
+
+    <div id="coord" class="coord" aria-live="off">—</div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript>
+    <p style="padding:1rem;font-family:sans-serif">Trang này cần JavaScript để hiển thị bản đồ.</p>
+  </noscript>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

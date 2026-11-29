@@ -65,7 +65,7 @@ L.control.layers(baseMaps, overlays).addTo(map);
 map.fitBounds([[s, w], [n, e]]);
 ```
 
-- Web phải được mở qua HTTP (không mở `index.html` bằng `file://` vì `fetch` sẽ bị chặn): `python -m http.server 5500 -d web` rồi vào `http://localhost:5500`.
+- Web phải được mở qua HTTP (không mở `index.html` bằng `file://` vì `fetch` sẽ bị chặn): `python -m http.server 5500 --bind 127.0.0.1` tại thư mục gốc repo rồi vào `http://localhost:5500/web/` (chi tiết: `web/README.md`). Chọn thẳng một lớp: `?layer=ndvi`. Nếu phục vụ `-d web` thì phải chép các file `data/outputs/*.geojson|json` vào `web/data/outputs/`.
 - CORS: TiTiler mặc định cho phép mọi origin (`TITILER_API_CORS_ORIGINS=*`, đã đặt lại trong `run_titiler`). Đã kiểm tra preflight `OPTIONS` từ `http://localhost:5500` trả `access-control-allow-origin` đúng.
 - GeoJSON YOLO là EPSG:4326, tile là EPSG:3857 — Leaflet tự chiếu, **không** đổi tọa độ thủ công.
 
