@@ -19,8 +19,8 @@ export GDAL_CACHEMAX=512
 export GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR
 
 echo "Cập nhật web/tiles.json ..."
-"$PY" scripts/make_titiler_urls.py --host "http://localhost:$PORT"
+"$PY" scripts/make_titiler_urls.py --host "http://127.0.0.1:$PORT"
 
 echo
-echo "TiTiler: http://localhost:$PORT/docs   (Ctrl+C để dừng)"
+echo "TiTiler: http://127.0.0.1:$PORT/docs   (Ctrl+C để dừng)"
 exec "$PY" -m uvicorn titiler.application.main:app --host "$HOST" --port "$PORT"

@@ -12,7 +12,7 @@ scripts\run_titiler.bat
 bash scripts/run_titiler.sh
 ```
 
-Script sẽ: kiểm tra có `data/outputs/cog_multispectral.tif` → chạy `scripts/make_titiler_urls.py` để ghi `web/tiles.json` → mở TiTiler tại `http://localhost:8000` (Swagger: `/docs`).
+Script sẽ: kiểm tra có `data/outputs/cog_multispectral.tif` → chạy `scripts/make_titiler_urls.py` để ghi `web/tiles.json` → mở TiTiler tại `http://127.0.0.1:8000` (Swagger: `/docs`).
 Đổi cổng: `set PORT=8001` (Windows) hoặc `PORT=8001 bash scripts/run_titiler.sh`.
 
 Chỉ cần URL (không mở server): `python scripts/make_titiler_urls.py`.
@@ -31,9 +31,9 @@ Thay `<COG>` bằng **đường dẫn tuyệt đối** tới COG đã URL-encode
 Mẫu đầy đủ:
 
 ```
-http://localhost:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=3&bidx=2&bidx=1&rescale=5214,11786&rescale=9042,10458&rescale=6059,7939
-http://localhost:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=5&bidx=3&bidx=2&rescale=20920,49091&rescale=5214,11786&rescale=9042,10458
-http://localhost:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&expression=%28b5-b3%29%2F%28b5%2Bb3%29&rescale=-0.2,0.8&colormap_name=rdylgn
+http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=3&bidx=2&bidx=1&rescale=5214,11786&rescale=9042,10458&rescale=6059,7939
+http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=5&bidx=3&bidx=2&rescale=20920,49091&rescale=5214,11786&rescale=9042,10458
+http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&expression=%28b5-b3%29%2F%28b5%2Bb3%29&rescale=-0.2,0.8&colormap_name=rdylgn
 ```
 
 ## 3. Ba lỗi đã gặp với URL cũ trong README
@@ -65,8 +65,8 @@ L.control.layers(baseMaps, overlays).addTo(map);
 map.fitBounds([[s, w], [n, e]]);
 ```
 
-- Web phải được mở qua HTTP (không mở `index.html` bằng `file://` vì `fetch` sẽ bị chặn): `python -m http.server 5500 --bind 127.0.0.1` tại thư mục gốc repo rồi vào `http://localhost:5500/web/` (chi tiết: `web/README.md`). Chọn thẳng một lớp: `?layer=ndvi`. Nếu phục vụ `-d web` thì phải chép các file `data/outputs/*.geojson|json` vào `web/data/outputs/`.
-- CORS: TiTiler mặc định cho phép mọi origin (`TITILER_API_CORS_ORIGINS=*`, đã đặt lại trong `run_titiler`). Đã kiểm tra preflight `OPTIONS` từ `http://localhost:5500` trả `access-control-allow-origin` đúng.
+- Web phải được mở qua HTTP (không mở `index.html` bằng `file://` vì `fetch` sẽ bị chặn): `python -m http.server 5500 --bind 127.0.0.1` tại thư mục gốc repo rồi vào `http://127.0.0.1:5500/web/` (chi tiết: `web/README.md`). Chọn thẳng một lớp: `?layer=ndvi`. Nếu phục vụ `-d web` thì phải chép các file `data/outputs/*.geojson|json` vào `web/data/outputs/`.
+- CORS: TiTiler mặc định cho phép mọi origin (`TITILER_API_CORS_ORIGINS=*`, đã đặt lại trong `run_titiler`). Đã kiểm tra preflight `OPTIONS` từ `http://127.0.0.1:5500` trả `access-control-allow-origin` đúng.
 - GeoJSON YOLO là EPSG:4326, tile là EPSG:3857 — Leaflet tự chiếu, **không** đổi tọa độ thủ công.
 
 ## 5. Zoom

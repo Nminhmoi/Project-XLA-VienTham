@@ -15,10 +15,10 @@ scripts\run_titiler.bat
 python -m http.server 5500 --bind 127.0.0.1
 ```
 
-Mở <http://localhost:5500/web/>.
+Mở <http://127.0.0.1:5500/web/>.
 
 > Phải mở qua HTTP: mở trực tiếp `index.html` bằng `file://` sẽ bị trình duyệt chặn `fetch`.
-> Có thể dùng `python -m http.server 5500 -d web --bind 127.0.0.1` rồi vào <http://localhost:5500>, nhưng khi đó
+> Có thể dùng `python -m http.server 5500 -d web --bind 127.0.0.1` rồi vào <http://127.0.0.1:5500>, nhưng khi đó
 > phải chép `detections.geojson` / `lulc_summary.json` / `palm_stats.json` vào `web/data/outputs/`
 > (JS tự dò cả hai vị trí).
 
@@ -32,7 +32,7 @@ Mở <http://localhost:5500/web/>.
 | Vectơ | `detections.geojson` (289 cọ dầu): popup mã, độ tin cậy, toạ độ GPS, ô ảnh, Ø tán ước tính |
 | Dashboard | Biểu đồ vòng lớp phủ + bảng diện tích/tỷ lệ (`lulc_summary.json`), thẻ số cây/mật độ/diện tích, biểu đồ phân bố độ tin cậy |
 | Trạng thái | Chip TiTiler tự chuyển “trực tuyến / ngoại tuyến / thiếu tiles.json” |
-| Chia sẻ | `?layer=ndvi` (hoặc `rgb`, `cir`, `ndre`) mở thẳng một lớp |
+| Chia sẻ | `?layer=ndvi` (hoặc `rgb`, `cir`, `ndre`) mở thẳng một lớp; `?popup=<id>` mở sẵn popup một cây (tiện chụp ảnh báo cáo) |
 | Responsive | < 980 px: sidebar thành drawer, có nút ☰ và backdrop |
 
 ## 3. Cấu trúc

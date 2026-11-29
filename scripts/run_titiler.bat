@@ -23,8 +23,8 @@ set GDAL_CACHEMAX=512
 set GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR
 
 echo Cap nhat web\tiles.json ...
-python scripts\make_titiler_urls.py --host http://localhost:%PORT% || exit /b 1
+python scripts\make_titiler_urls.py --host http://127.0.0.1:%PORT% || exit /b 1
 
 echo.
-echo TiTiler: http://localhost:%PORT%/docs   (Ctrl+C de dung)
+echo TiTiler: http://127.0.0.1:%PORT%/docs   (Ctrl+C de dung)
 python -m uvicorn titiler.application.main:app --host %HOST% --port %PORT%

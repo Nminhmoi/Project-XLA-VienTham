@@ -366,6 +366,8 @@
   }
 
   function buildYoloLayer(geojson) {
+    const byId = new Map();
+
     const polygons = L.geoJSON(geojson, {
       style: () => ({
         color: "#07110f",
@@ -380,6 +382,9 @@
         layer.on("mouseout", () =>
           layer.setStyle({ weight: 1, fillOpacity: 0.32 })
         );
+        if (feature.properties && feature.properties.id != null) {
+          byId.set(String(feature.properties.id), layer);
+        }
       },
     });
 
@@ -398,7 +403,17 @@
       }
     });
 
-    return L.layerGroup([polygons, centers]);
+    return {
+      group: L.layerGroup([polygons, centers]),
+      openPopup(id) {
+        const layer = byId.get(String(id));
+        if (!layer) return false;
+        const bounds = layer.getBounds();
+        map.setView(bounds.getCenter(), Math.max(map.getZoom(), 21));
+        layer.openPopup();
+        return true;
+      },
+    };
   }
 
   async function loadYoloLayer() {
@@ -421,7 +436,8 @@
     }
 
     const features = Array.isArray(geojson.features) ? geojson.features : [];
-    state.yoloGroup = buildYoloLayer(geojson);
+    const built = buildYoloLayer(geojson);
+    state.yoloGroup = built.group;
     state.yoloGroup.addTo(map);
     counter.textContent = `${nf(0).format(features.length)} đối tượng`;
 
@@ -429,6 +445,10 @@
       if (toggle.checked) state.yoloGroup.addTo(map);
       else map.removeLayer(state.yoloGroup);
     });
+
+    // ?popup=<id> mở sẵn popup một cây (tiện chụp ảnh báo cáo/demo)
+    const popupId = new URLSearchParams(window.location.search).get("popup");
+    if (popupId) setTimeout(() => built.openPopup(popupId), 400);
 
     // Thống kê độ tin cậy từ chính features
     const confs = features

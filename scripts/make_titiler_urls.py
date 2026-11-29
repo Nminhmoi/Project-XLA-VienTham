@@ -6,7 +6,7 @@ Ngưỡng rescale của RGB/CIR lấy từ phân vị 2–98% của pixel hợp 
 nên ảnh không bị tối/cháy khi đổi dữ liệu. Không cần server đang chạy.
 
     python scripts/make_titiler_urls.py
-    python scripts/make_titiler_urls.py --host http://localhost:8000 --cog data/outputs/cog_multispectral.tif
+    python scripts/make_titiler_urls.py --host http://127.0.0.1:8000 --cog data/outputs/cog_multispectral.tif
 
 Đầu ra:
     web/tiles.json          cấu hình lớp tile cho web (Đức đọc bằng fetch)
@@ -54,7 +54,7 @@ def build_url(host, cog_abs, params):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cog", default="data/outputs/cog_multispectral.tif")
-    ap.add_argument("--host", default="http://localhost:8000")
+    ap.add_argument("--host", default="http://127.0.0.1:8000")
     ap.add_argument("--p-low", type=float, default=2)
     ap.add_argument("--p-high", type=float, default=98)
     ap.add_argument("--out-json", default="web/tiles.json")

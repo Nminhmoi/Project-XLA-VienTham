@@ -344,11 +344,11 @@ Checklist:
    Script tự sinh `web/tiles.json` (URL 4 lớp + `rescale` tính từ COG + bounds) rồi chạy `uvicorn titiler.application.main:app` ở cổng 8000.
 2. **Các đường dẫn Tile linh hoạt cung cấp cho Leaflet** (đã kiểm thử với TiTiler 2.4.1, chi tiết: `docs/titiler_urls.md`):
    * **Màu tự nhiên (True Color RGB):**
-     `http://localhost:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=3&bidx=2&bidx=1&rescale=<r>&rescale=<g>&rescale=<b>`
+     `http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=3&bidx=2&bidx=1&rescale=<r>&rescale=<g>&rescale=<b>`
    * **Màu giả hồng ngoại (Color Infrared - CIR):**
-     `http://localhost:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=5&bidx=3&bidx=2&rescale=<nir>&rescale=<r>&rescale=<g>`
+     `http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=5&bidx=3&bidx=2&rescale=<nir>&rescale=<r>&rescale=<g>`
    * **Bản đồ nhiệt NDVI thời gian thực:**
-     `http://localhost:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&expression=%28b5-b3%29%2F%28b5%2Bb3%29&rescale=-0.2,0.8&colormap_name=rdylgn`
+     `http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&expression=%28b5-b3%29%2F%28b5%2Bb3%29&rescale=-0.2,0.8&colormap_name=rdylgn`
    * `<COG>` là **đường dẫn tuyệt đối** đã URL-encode (không dùng `file:///`). Phải dùng `bidx` (TiTiler bỏ qua `bands=`), phải encode `+` thành `%2B`, và RGB/CIR phải có `rescale` vì dữ liệu là `uint16`. Không cần tự ghép URL: lấy từ `web/tiles.json`.
 
 3. **Giao diện WebGIS (HTML/CSS + Leaflet.js):**
@@ -444,8 +444,8 @@ NGÀY 07 — TỔNG DUYỆT & NỘP                ⭐ Checkpoint 4
 | 01 | • Chạy `gdalinfo -stats` xác minh `multispectral_ortho.tif` và `cog_multispectral.tif` (5 band, EPSG:32630, pixel 0.0413 m, mask).<br>• Tạo skeleton repo: `scripts/`, `web/css/`, `web/js/`, `docs/`, `data/outputs/`.<br>• Viết `requirements.txt`.<br>• Phát dữ liệu + link repo cho nhóm. | `docs/band_order.md` (bảng band, CRS, pixel size, mask); `requirements.txt`; cấu trúc thư mục chuẩn. | ✅ |
 | 02 | • Viết **hợp đồng dữ liệu** (schema `detections.geojson`, `lulc_summary.json`).<br>• Review script của Nam Anh, Hinh, Quang Anh. | `docs/data_contract.md`. | ✅ |
 | 03 | • Nghiệm thu **Checkpoint 1**: 3 script chạy được trên COG, có output thô. | `docs/checkpoint_01.md` (kết quả + lỗi còn lại). | ✅ |
-| 04 | • Kiểm tra output đúng schema.<br>• Nghiệm thu **Checkpoint 2**. | `docs/checkpoint_02.md`. | ⬜ |
-| 05 | • Điều phối test end-to-end, ghi log lỗi và phân công sửa. | `docs/test_report.md`. | ⬜ |
+| 04 | • Kiểm tra output đúng schema.<br>• Nghiệm thu **Checkpoint 2**. | `docs/checkpoint_02.md`. | ✅ |
+| 05 | • Điều phối test end-to-end, ghi log lỗi và phân công sửa. | `docs/test_report.md`. | ✅ |
 | 06 | • Ghép báo cáo từ phần chuyên môn của 4 thành viên.<br>• Rà soát số liệu, hình ảnh, chú thích bảng biểu. | `docs/BaoCao_DoAn.docx` (bản nháp ≥ 80%). | ⬜ |
 | 07 | • Chốt bản cuối, tổng duyệt, nộp. | `docs/BaoCao_DoAn.docx` (bản cuối). | ⬜ |
 
@@ -454,10 +454,10 @@ NGÀY 07 — TỔNG DUYỆT & NỘP                ⭐ Checkpoint 4
 | Ngày | Việc cụ thể | Output bàn giao | Xong |
 | :---: | :--- | :--- | :---: |
 | 01 | • Viết `scripts/01_gdal_cog_preprocessing.py` tái tạo COG từ ortho gốc: kiểm tra band/CRS, tách alpha → mask, bỏ band 6, reproject `EPSG:32630`, pixel 0.0413 m, xuất COG (`DEFLATE`, `PREDICTOR=2`, overviews). | Script chạy 1 lệnh tái tạo được `data/outputs/cog_multispectral.tif` (đã tái tạo trên ortho thật, `178.9 MB`). | ✅ |
-| 02 | • Chạy TiTiler (`uvicorn titiler.application.main:app --port 8000`).<br>• Xuất URL tile: RGB `bidx=3,2,1`; CIR `bidx=5,3,2`; NDVI `expression=(b5-b3)/(b5+b3)&rescale=-0.2,0.8&colormap_name=rdylgn` (+ NDRE). | `docs/titiler_urls.md`; `scripts/make_titiler_urls.py` → `web/tiles.json`; server chạy `localhost:8000`. | ✅ |
+| 02 | • Chạy TiTiler (`uvicorn titiler.application.main:app --port 8000`).<br>• Xuất URL tile: RGB `bidx=3,2,1`; CIR `bidx=5,3,2`; NDVI `expression=(b5-b3)/(b5+b3)&rescale=-0.2,0.8&colormap_name=rdylgn` (+ NDRE). | `docs/titiler_urls.md`; `scripts/make_titiler_urls.py` → `web/tiles.json`; server chạy `127.0.0.1:8000`. | ✅ |
 | 03 | • Validate COG: `LAYOUT=COG`, tile 512, overviews ≥ 4 mức, mask nội bộ, `rio cogeo validate`.<br>• Viết tài liệu kỹ thuật. | `docs/cog_spec.md` (đã dán bảng kết quả validate COG thật: ĐẠT) + `scripts/validate_cog.py`. | ✅ |
-| 04 | • Viết `scripts/run_titiler.bat`; xử lý CORS; hỗ trợ Đức nhúng tile. | `scripts/run_titiler.bat` + `.sh`; CORS đã kiểm tra; snippet Leaflet trong `docs/titiler_urls.md`. | 🔄 Chờ `web/index.html` của Đức |
-| 05 | • Test hiệu năng tile z14–z20, đo thời gian load, sửa lỗi 404/500. | `scripts/benchmark_tiles.py` → `docs/tile_benchmark.md`, chép vào `docs/test_report.md`. | 🔄 Script xong; chờ đo trên máy demo |
+| 04 | • Viết `scripts/run_titiler.bat`; xử lý CORS; hỗ trợ Đức nhúng tile. | `scripts/run_titiler.bat` + `.sh`; CORS đã kiểm tra; snippet Leaflet trong `docs/titiler_urls.md`. | ✅ |
+| 05 | • Test hiệu năng tile z14–z20, đo thời gian load, sửa lỗi 404/500. | `scripts/benchmark_tiles.py` → `docs/tile_benchmark.md`, chép vào `docs/test_report.md`. | ✅ (z16–z20, 0 lỗi, 38–90 ms/tile) |
 | 06 | • Viết mục báo cáo: Giai đoạn 2 (GDAL/COG) + cơ chế TiTiler. | `docs/baocao_nam_anh_gd2_titiler.md` (bản nháp). | 🔄 Còn điền số đo thật + ảnh |
 | 07 | • Trực nhánh tile khi demo. | — | ⬜ |
 
