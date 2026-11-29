@@ -100,7 +100,7 @@ URL tile sinh ra dùng `localhost:8000` trong khi uvicorn bind IPv4 `127.0.0.1` 
 | Web hiển thị đủ 4 lớp RGB / CIR / NDVI / AI | ✅ (thêm NDRE) |
 | Không lỗi console | ✅ |
 | Toạ độ khớp | ✅ polygon YOLO nằm đúng trên ảnh UAV cùng vị trí |
-| Notebook chạy < 30 s, đủ 5 loại ảnh | ✅ `nbconvert` 16,3 s (gồm khởi động kernel), 4 hình phủ RGB/CIR/NDVI/NDRE/LULC/YOLO, 0 lỗi |
+| Notebook chạy < 30 s, đủ 5 loại ảnh | ✅ `nbconvert` 25,3 s (gồm khởi động kernel), 4 hình inline + 6 hình xuất `docs/figures/` phủ RGB/CIR/NDVI/NDRE/LULC/YOLO, 0 lỗi |
 
 ---
 

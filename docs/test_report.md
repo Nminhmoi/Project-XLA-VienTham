@@ -34,7 +34,7 @@
 | 3 | YOLO — tái lập suy luận | chạy lại `02_yolo_drone_detection.py` | 287/289 hộp khớp < 1 m; 2 hộp conf thấp khác |
 | 4 | Phổ NDVI/NDRE/LULC | `qa_spectral.py` | **18/18 ĐẠT**, 14,5 s |
 | 5 | Unit test | `pytest tests` | **37 passed**, 7,91 s |
-| 6 | Notebook demo | `nbconvert --execute` | **0 lỗi**, 16,3 s, 4 hình |
+| 6 | Notebook demo | `nbconvert --execute` | **0 lỗi**, 25,3 s, 4 hình inline + 6 hình xuất `docs/figures/` |
 | 7 | WebGIS — tile | 176 lượt gọi, 4 lớp, z16–z20 | **200/200, 0 lỗi**, 38–90 ms/tile |
 | 8 | WebGIS — giao diện | Chrome headless 1440×900 & 420×880 | Không lỗi console, responsive OK |
 | 9 | WebGIS — dữ liệu | HTTP asset + fetch JSON/GeoJSON | 7/7 tài nguyên HTTP 200 |
@@ -112,8 +112,9 @@ Lưu ý: P/R trên là tại **ngưỡng tối ưu F1 (~0,5)**, không phải t�
 
 `nbconvert --to notebook --execute notebooks/04_demo_pipeline.ipynb`:
 
-- **0 lỗi**, hoàn tất **16,3 s** (gồm khởi động kernel Jupyter) — dưới ngưỡng 30 s.
-- 4 hình: RGB+CIR, NDVI+NDRE, LULC + diện tích, tán cọ YOLO.
+- **0 lỗi**, hoàn tất **25,3 s** (gồm khởi động kernel Jupyter) — dưới ngưỡng 30 s.
+- 4 hình inline: RGB+CIR, NDVI+NDRE, LULC + diện tích, tán cọ YOLO.
+- Mục 6 xuất thêm 6 hình JPEG/PNG vào `docs/figures/demo_*` (có thanh tỉ lệ); chạy lại cho ra tệp **byte-identical** với bản đã commit.
 - Chỉ đọc `data/outputs/*`, không ghi đè output của script khác.
 
 ---
