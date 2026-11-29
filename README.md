@@ -445,7 +445,7 @@ NGÀY 07 — TỔNG DUYỆT & NỘP                ⭐ Checkpoint 4
 | 02 | • Viết **hợp đồng dữ liệu** (schema `detections.geojson`, `lulc_summary.json`).<br>• Review script của Nam Anh, Hinh, Quang Anh. | `docs/data_contract.md`. | ✅ |
 | 03 | • Nghiệm thu **Checkpoint 1**: 3 script chạy được trên COG, có output thô. | `docs/checkpoint_01.md` (kết quả + lỗi còn lại). | ✅ |
 | 04 | • Kiểm tra output đúng schema.<br>• Nghiệm thu **Checkpoint 2**. | `docs/checkpoint_02.md`. | ✅ |
-| 05 | • Điều phối test end-to-end, ghi log lỗi và phân công sửa. | `docs/test_report.md`. | ✅ |
+| 05 | • Điều phối test end-to-end, ghi log lỗi và phân công sửa.<br>• Nghiệm thu **Checkpoint 3**. | `docs/test_report.md`; `docs/checkpoint_03.md`. | ✅ |
 | 06 | • Ghép báo cáo từ phần chuyên môn của 4 thành viên.<br>• Rà soát số liệu, hình ảnh, chú thích bảng biểu. | `docs/BaoCao_DoAn.docx` (bản nháp ≥ 80%). | ⬜ |
 | 07 | • Chốt bản cuối, tổng duyệt, nộp. | `docs/BaoCao_DoAn.docx` (bản cuối). | ⬜ |
 
@@ -489,7 +489,7 @@ NGÀY 07 — TỔNG DUYỆT & NỘP                ⭐ Checkpoint 4
 
 #### 👤 Đức — WebGIS Dashboard
 
-> Phần code WebGIS đã chuyển cho **Minh** triển khai; Đức phụ trách slide + báo cáo.
+> #### Phần code WebGIS đã chuyển cho **Minh** triển khai; Đức phụ trách slide + báo cáo.
 
 | Ngày | Việc cụ thể | Output bàn giao | Xong |
 | :---: | :--- | :--- | :---: |
