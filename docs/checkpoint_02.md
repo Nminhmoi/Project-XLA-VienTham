@@ -84,7 +84,7 @@ URL tile sinh ra dùng `localhost:8000` trong khi uvicorn bind IPv4 `127.0.0.1` 
 | :---: | :--- | :--- | :--- |
 | 1 | `docs/yolo_qa.md` ghép P/R tại best-F1 (~0,5) cạnh số 289 hộp ở conf 0,25 — hai điểm vận hành khác nhau | Báo cáo có thể bị phản biện | Ghi rõ “P/R tại conf tối ưu F1”; 289 hộp là conf 0,25 |
 | 2 | `mAP50` trong CSV là `0.73181`, tài liệu ghi `0.7319` | Sai số làm tròn | Thống nhất 4 chữ số `0,7318` |
-| 3 | `prepare_palm_dataset.py` mặc định `--count 18` (29/8 tile), nhưng dataset thật 37 tile (31/6); 4 tile `s03_04, s04_01, s04_04, s04_05` ở nửa bước stride nên script không tái tạo được | Không tái lập dataset từ đầu | Ghi `--count 37`; commit 37 ảnh tile hoặc bổ sung tham số offset |
+| 3 | `prepare_palm_dataset.py` mặc định `--count 18` (29/8 tile), nhưng dataset thật 37 tile (31/6); 4 tile `s03_04, s04_01, s04_04, s04_05` ở nửa bước stride nên script không tái tạo được | Không tái lập dataset từ đầu | **Đã xử lý (CP4):** commit 37 ảnh tile, mặc định `--count 37` |
 | 4 | `resolve_input_raster("auto")` ưu tiên COG, nhưng nhãn được vẽ trên lưới ortho (lệch 0,5–0,8 m) | Chạy lại suy luận từ COG ra **253** hộp thay vì 289 | Ghi rõ nguồn sinh `detections.geojson`; cân nhắc đổi mặc định sang ortho |
 | 5 | 27/289 hộp có cạnh > 8 m (max 12,4 m), 6 hộp < 2,5 m | Bbox bao trùm nhiều tán / nhiễu | Nêu trong phần hạn chế; không dùng để tính đường kính tán chính xác |
 | 6 | `.venv` không có `pytest`; bộ test chạy bằng Python hệ thống | Lệnh test không đồng nhất | Cài `pytest` vào `.venv` hoặc ghi rõ lệnh trong README |

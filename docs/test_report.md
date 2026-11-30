@@ -167,7 +167,7 @@ Lưu ý: P/R trên là tại **ngưỡng tối ưu F1 (~0,5)**, không phải t�
 | Ưu tiên | Vấn đề | Khuyến nghị |
 | :---: | :--- | :--- |
 | Cao | P/R trong `docs/yolo_qa.md` là tại best-F1 (~0,5) nhưng đặt cạnh 289 hộp conf 0,25 | Ghi rõ điểm vận hành; tách bảng “tham số huấn luyện” và “ngưỡng xuất” |
-| Cao | Dataset không tái tạo được: script mặc định 18 tile, thực tế 37 tile; 4 tile ở nửa bước stride | Ghi `--count 37`; commit 37 ảnh tile hoặc thêm tham số offset |
+| Cao | Dataset không tái tạo được: script mặc định 18 tile, thực tế 37 tile; 4 tile ở nửa bước stride | **Đã xử lý (CP4):** commit 37 ảnh tile (10 MB), đổi mặc định `--count 37`; 4 tile nửa stride dùng ảnh đã commit |
 | Cao | `resolve_input_raster("auto")` ưu tiên COG → chạy lại chỉ ra 253 hộp | Chốt nguồn sinh output; cân nhắc mặc định ortho cho khớp nhãn |
 | Trung bình | mAP50 ghi `0,7319` vs CSV `0,73181` | Dùng `0,7318` |
 | Trung bình | Confusion matrix 54 TP + 1.264 background FP ở ngưỡng thấp, dễ bị đọc thành “54/54” | Ghi kèm ngưỡng và giải thích background FP |

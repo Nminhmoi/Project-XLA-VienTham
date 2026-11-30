@@ -171,7 +171,8 @@ if __name__ == "__main__":
     parser.add_argument("--rgb", default="data/outputs/ortho_rgb_3band.tif")
     parser.add_argument("--multispectral", default="auto")
     parser.add_argument("--output-dir", default="data/yolo_palm")
-    parser.add_argument("--count", type=int, default=18)
+    parser.add_argument("--count", type=int, default=37,
+                        help="Tổng số tile cần cắt (dataset thực tế: 37 tile = 31 train + 6 val)")
     parser.add_argument("--clean", action="store_true", help="Xóa thư mục output cũ trước khi cắt mới")
     args = parser.parse_args()
     prepare_dataset(

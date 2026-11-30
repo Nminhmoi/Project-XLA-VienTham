@@ -44,10 +44,10 @@ data/outputs/*
 # Raw drone images (shared via Drive)
 plot_B03/
 
-# YOLO palm dataset: chỉ commit nhãn + cấu hình.
-# Ảnh tile cắt lại được từ COG bằng prepare_palm_dataset.py (seed=42) nên không commit.
+# YOLO palm dataset: commit cả nhãn + ảnh tile (37 ảnh, ~10 MB) để tái lập dataset.
+# Script prepare_palm_dataset.py chỉ tạo lại được phần lớn tile: 4 tile
+# s03_04, s04_01, s04_04, s04_05 nằm ở nửa bước stride nên phải dùng ảnh đã commit.
 !data/yolo_palm/
-data/yolo_palm/images/
 
 # WebGIS: tiles.json dùng đường dẫn COG tương đối so với gốc repo nên commit được
 # (TiTiler phải khởi động từ gốc repo — run_titiler.bat đã cd về đó).

@@ -43,7 +43,7 @@ cd clone_cp4
 | 1 | `docs/BaoCao_DoAn.docx` | ❌ chưa có | Đã có 3 bản thảo Markdown (Nam Anh – GĐ2/TiTiler, Quang Anh – GĐ4, Hinh – tán cây); **thiếu mục WebGIS** (Đức) và mục YOLO dạng báo cáo |
 | 2 | `docs/demo_video.mp4` | ❌ chưa quay | Kịch bản chi tiết: `docs/demo_video_script.md` |
 | 3 | Số liệu YOLO trong docs | ⚠️ lệch | P/R tại best-F1 (~0,5) đặt cạnh 289 hộp conf 0,25; `--count 18` vs 37 tile; 4 tile nửa stride |
-| 4 | Tái lập dataset YOLO | ⚠️ | 37 ảnh tile (10 MB) chưa commit; script chưa tạo lại được 4 tile nửa stride |
+| 4 | Tái lập dataset YOLO | ✅ | 37 ảnh tile (10 MB) đã commit; `prepare_palm_dataset.py` mặc định `--count 37` |
 | 5 | `pytest` trong `.venv` | ✅ | Đã cài 9.2.0, `python -m pytest` chạy đúng |
 
 ## 4. Lệnh kiểm tra nhanh trước khi nộp
