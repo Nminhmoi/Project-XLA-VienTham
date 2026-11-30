@@ -5,7 +5,7 @@ Dashboard tĩnh (HTML/CSS/JS thuần) đọc dữ liệu đã sinh bởi pipelin
 ## 1. Chạy
 
 ```powershell
-# 1) Sinh cấu hình tile (một lần, hoặc mỗi khi đổi COG)
+# 1) Sinh lại cấu hình tile khi đổi COG (tiles.json đã commit nên bước này chỉ cần khi dữ liệu thay đổi)
 python scripts\make_titiler_urls.py
 
 # 2) Chạy TiTiler (cửa sổ riêng, giữ mở)
@@ -42,15 +42,16 @@ web/
 ├─ index.html       # khung giao diện
 ├─ css/style.css    # theme tối, layout, responsive
 ├─ js/main.js       # Leaflet, layer control, popup, Chart.js
-├─ tiles.json       # sinh bởi scripts/make_titiler_urls.py (không commit)
+├─ tiles.json       # sinh bởi scripts/make_titiler_urls.py (đã commit, đường dẫn tương đối)
+├─ vendor/          # Leaflet 1.9.4 + Chart.js 4.4.1 (chạy offline, không cần CDN)
 └─ README.md
 ```
 
 ## 4. Ghi chú kỹ thuật
 
-- `tiles.json` chứa **đường dẫn tuyệt đối** tới COG nên chỉ đúng trên máy đã sinh ra nó → file này bị `.gitignore`, ai chạy cũng phải sinh lại.
+- `tiles.json` dùng **đường dẫn COG tương đối** (`data/outputs/cog_multispectral.tif`) nên chạy được trên mọi máy; file đã commit. Vì vậy **TiTiler phải khởi động từ gốc repo** (`run_titiler.bat` đã `cd` về đó). Nếu chạy `uvicorn` từ thư mục khác, sinh lại bằng `python scripts\make_titiler_urls.py --absolute`.
 - Tile được giới hạn bằng `bounds` của COG để Leaflet không gọi tile ngoài vùng ảnh (tránh 404).
 - `maxNativeZoom = 22` (độ phân giải gốc 0,0413 m); zoom sâu hơn sẽ phóng tile z22 thay vì gọi tile không tồn tại.
 - GeoJSON YOLO là EPSG:4326, tile là EPSG:3857 — Leaflet tự chiếu, không đổi toạ độ thủ công.
 - Bảng màu LULC trong `main.js` phải khớp `LULC_COLORS` của `scripts/03_spectral_ndvi_analysis.py` (bảng nâu–xanh an toàn cho người mù màu).
-- Leaflet và Chart.js nạp từ CDN; máy không có Internet cần tải sẵn 2 thư viện vào `web/vendor/`.
+- Leaflet 1.9.4 và Chart.js 4.4.1 **đã chép sẵn** trong `web/vendor/` → dashboard chạy được khi máy demo không có Internet (chỉ cần TiTiler nội bộ).

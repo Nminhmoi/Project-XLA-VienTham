@@ -341,7 +341,7 @@ Checklist:
    scripts\run_titiler.bat          # Windows
    bash scripts/run_titiler.sh       # macOS / Linux
    ```
-   Script tự sinh `web/tiles.json` (URL 4 lớp + `rescale` tính từ COG + bounds) rồi chạy `uvicorn titiler.application.main:app` ở cổng 8000.
+   Script tự sinh `web/tiles.json` (URL 4 lớp + `rescale` tính từ COG + bounds) rồi chạy `uvicorn titiler.application.main:app` ở cổng 8000. `tiles.json` dùng đường dẫn COG **tương đối** nên đã commit và dùng được trên mọi máy — TiTiler chỉ cần khởi động từ gốc repo.
 2. **Các đường dẫn Tile linh hoạt cung cấp cho Leaflet** (đã kiểm thử với TiTiler 2.4.1, chi tiết: `docs/titiler_urls.md`):
    * **Màu tự nhiên (True Color RGB):**
      `http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=3&bidx=2&bidx=1&rescale=<r>&rescale=<g>&rescale=<b>`
@@ -349,7 +349,7 @@ Checklist:
      `http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&bidx=5&bidx=3&bidx=2&rescale=<nir>&rescale=<r>&rescale=<g>`
    * **Bản đồ nhiệt NDVI thời gian thực:**
      `http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&expression=%28b5-b3%29%2F%28b5%2Bb3%29&rescale=-0.2,0.8&colormap_name=rdylgn`
-   * `<COG>` là **đường dẫn tuyệt đối** đã URL-encode (không dùng `file:///`). Phải dùng `bidx` (TiTiler bỏ qua `bands=`), phải encode `+` thành `%2B`, và RGB/CIR phải có `rescale` vì dữ liệu là `uint16`. Không cần tự ghép URL: lấy từ `web/tiles.json`.
+   * `<COG>` mặc định là **đường dẫn tương đối** đã URL-encode (`data%2Foutputs%2Fcog_multispectral.tif`), hoặc tuyệt đối khi dùng `--absolute` (không dùng `file:///`). Phải dùng `bidx` (TiTiler bỏ qua `bands=`), phải encode `+` thành `%2B`, và RGB/CIR phải có `rescale` vì dữ liệu là `uint16`. Không cần tự ghép URL: lấy từ `web/tiles.json`.
 
 3. **Giao diện WebGIS (HTML/CSS + Leaflet.js):**
    * **Bản đồ nền (Base Maps):** OpenStreetMap, Google Satellite.

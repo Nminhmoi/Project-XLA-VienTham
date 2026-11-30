@@ -85,8 +85,8 @@ Notebook đã sửa quy tắc 1 cho khớp với `EXPORT_FIGURES = True` (commit
 | :---: | :--- | :---: | :--- |
 | 1 | URL tile dùng `localhost` → chậm ~2 s/request trên Windows | Không (đã sửa) | Đã đổi sang `127.0.0.1` trong script + docs + `tiles.json` |
 | 2 | Notebook tự mâu thuẫn: “không ghi file nào” nhưng mục 6 ghi 6 hình | Không (đã sửa) | Sửa quy tắc 1 (`8f428ed`) |
-| 3 | `web/tiles.json` chứa đường dẫn tuyệt đối, bị gitignore | Không — nhưng ảnh hưởng CP4 | Mỗi máy chạy `scripts/make_titiler_urls.py` trước khi demo |
-| 4 | Leaflet/Chart.js nạp từ CDN | Không — nhưng ảnh hưởng CP4 (máy không Internet) | Chép sẵn vào `web/vendor/` nếu demo offline |
+| 3 | `web/tiles.json` chứa đường dẫn tuyệt đối, bị gitignore | Không — nhưng ảnh hưởng CP4 | **Đã xử lý (CP4):** dùng đường dẫn tương đối + commit `tiles.json` |
+| 4 | Leaflet/Chart.js nạp từ CDN | Không — nhưng ảnh hưởng CP4 (máy không Internet) | **Đã xử lý (CP4):** chép sẵn vào `web/vendor/` |
 | 5 | Video demo `docs/demo_video.mp4` chưa quay | Không thuộc CP3 | Quay trước CP4 |
 
 ---

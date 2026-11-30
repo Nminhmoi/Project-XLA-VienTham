@@ -44,11 +44,31 @@ def band_percentiles(cog_path, p_low, p_high):
     return stats, bounds
 
 
-def build_url(host, cog_abs, params):
-    q = [("url", cog_abs)] + params
+def build_url(host, cog_path, params):
+    q = [("url", cog_path)] + params
     # quote toàn bộ giá trị: '+' trong expression PHẢI thành %2B, nếu không server hiểu là dấu cách
     query = "&".join(f"{k}={quote(str(v), safe=',-.')}" for k, v in q)
     return f"{host}{TILE_PATH}?{query}"
+
+
+def cog_url_path(cog, absolute):
+    """Đường dẫn COG đưa vào query `url=`.
+
+    Mặc định dùng đường dẫn **tương đối so với gốc repo** để `web/tiles.json`
+    chạy được trên mọi máy (TiTiler phải khởi động từ gốc repo — run_titiler.bat
+    đã `cd` về đó). Dùng --absolute nếu server chạy từ thư mục khác.
+    """
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    full = os.path.abspath(cog)
+    if absolute:
+        return full.replace("\\", "/")
+    try:
+        rel = os.path.relpath(full, root)
+    except ValueError:  # khác ổ đĩa trên Windows
+        return full.replace("\\", "/")
+    if rel.startswith(".."):
+        return full.replace("\\", "/")
+    return rel.replace("\\", "/")
 
 
 def main():
@@ -58,9 +78,11 @@ def main():
     ap.add_argument("--p-low", type=float, default=2)
     ap.add_argument("--p-high", type=float, default=98)
     ap.add_argument("--out-json", default="web/tiles.json")
+    ap.add_argument("--absolute", action="store_true",
+                    help="Ghi đường dẫn COG tuyệt đối (mặc định: tương đối so với gốc repo)")
     args = ap.parse_args()
 
-    cog_abs = os.path.abspath(args.cog).replace("\\", "/")  # Windows: D:/... vẫn đọc được
+    cog_ref = cog_url_path(args.cog, args.absolute)
     st, bounds = band_percentiles(args.cog, args.p_low, args.p_high)
 
     def bands_params(bands):
@@ -71,14 +93,14 @@ def main():
     index_params = lambda expr, rescale: [("expression", expr), ("rescale", rescale),
                                           ("colormap_name", "rdylgn")]
     layers = [
-        {"id": "rgb", "name": "Ảnh trực giao RGB (3,2,1)", "url": build_url(args.host, cog_abs, bands_params(RGB))},
-        {"id": "cir", "name": "Màu giả hồng ngoại CIR (5,3,2)", "url": build_url(args.host, cog_abs, bands_params(CIR))},
-        {"id": "ndvi", "name": "NDVI (b5-b3)/(b5+b3)", "url": build_url(args.host, cog_abs, index_params(NDVI, "-0.2,0.8"))},
-        {"id": "ndre", "name": "NDRE (b5-b4)/(b5+b4)", "url": build_url(args.host, cog_abs, index_params(NDRE, "0,0.5"))},
+        {"id": "rgb", "name": "Ảnh trực giao RGB (3,2,1)", "url": build_url(args.host, cog_ref, bands_params(RGB))},
+        {"id": "cir", "name": "Màu giả hồng ngoại CIR (5,3,2)", "url": build_url(args.host, cog_ref, bands_params(CIR))},
+        {"id": "ndvi", "name": "NDVI (b5-b3)/(b5+b3)", "url": build_url(args.host, cog_ref, index_params(NDVI, "-0.2,0.8"))},
+        {"id": "ndre", "name": "NDRE (b5-b4)/(b5+b4)", "url": build_url(args.host, cog_ref, index_params(NDRE, "0,0.5"))},
     ]
     config = {
         "titiler": args.host,
-        "cog": cog_abs,
+        "cog": cog_ref,
         "bounds_wgs84": [round(v, 7) for v in bounds],  # [west, south, east, north]
         "minZoom": 14,
         "maxNativeZoom": 22,
@@ -90,7 +112,7 @@ def main():
     with open(args.out_json, "w", encoding="utf-8") as f:
         json.dump(config, f, ensure_ascii=False, indent=2)
 
-    print(f"COG    : {cog_abs}")
+    print(f"COG    : {cog_ref}")
     print("Rescale: " + ", ".join(f"b{b}={lo}-{hi}" for b, (lo, hi) in st.items()))
     print(f"Bounds : {config['bounds_wgs84']}\n")
     for l in layers:

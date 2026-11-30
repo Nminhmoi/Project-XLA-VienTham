@@ -49,7 +49,7 @@ plot_B03/
 !data/yolo_palm/
 data/yolo_palm/images/
 
-# WebGIS: tiles.json chứa đường dẫn tuyệt đối tới COG trên máy sinh ra nó,
+# WebGIS: tiles.json dùng đường dẫn COG tương đối so với gốc repo nên commit được
+# (TiTiler phải khởi động từ gốc repo — run_titiler.bat đã cd về đó).
 # web/data/ là bản sao dữ liệu chỉ dùng khi phục vụ tĩnh riêng thư mục web/.
-web/tiles.json
 web/data/

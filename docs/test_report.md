@@ -19,7 +19,7 @@
 | NumPy / OpenCV | 2.5.5 · 5.1.0 |
 | PyTorch / Ultralytics | 2.15.0+cpu · 8.4.216 |
 | TiTiler / FastAPI / Uvicorn | titiler-application 2.4.1 · 0.165.0 · 0.54.0 |
-| Leaflet / Chart.js | 1.9.4 · 4.4.1 (CDN) |
+| Leaflet / Chart.js | 1.9.4 · 4.4.1 (`web/vendor/`, không cần Internet) |
 | Chrome (headless) | 158.0.8127.38 |
 | nbconvert | 7.17.2 |
 
@@ -157,8 +157,8 @@ Lưu ý: P/R trên là tại **ngưỡng tối ưu F1 (~0,5)**, không phải t�
 ### 7.3. Ghi chú vận hành
 
 - Phải phục vụ qua HTTP: `python -m http.server 5500 --bind 127.0.0.1` tại gốc repo rồi mở `http://127.0.0.1:5500/web/`. Mở `file://` sẽ bị chặn `fetch`.
-- `web/tiles.json` chứa đường dẫn tuyệt đối tới COG nên **không commit**; mỗi máy chạy lại `python scripts/make_titiler_urls.py`.
-- Leaflet/Chart.js nạp từ CDN — máy demo không có Internet cần chép sẵn vào `web/vendor/`.
+- `web/tiles.json` dùng đường dẫn COG **tương đối** nên đã commit và dùng được trên mọi máy; TiTiler phải khởi động từ gốc repo (`run_titiler.bat` tự `cd`). Nếu chạy server từ thư mục khác: `python scripts/make_titiler_urls.py --absolute`.
+- Leaflet 1.9.4 + Chart.js 4.4.1 đã chép sẵn trong `web/vendor/` — dashboard chạy được trên máy demo không có Internet (chỉ cần TiTiler nội bộ).
 
 ---
 

@@ -12,14 +12,14 @@ scripts\run_titiler.bat
 bash scripts/run_titiler.sh
 ```
 
-Script sẽ: kiểm tra có `data/outputs/cog_multispectral.tif` → chạy `scripts/make_titiler_urls.py` để ghi `web/tiles.json` → mở TiTiler tại `http://127.0.0.1:8000` (Swagger: `/docs`).
+Script sẽ: kiểm tra có `data/outputs/cog_multispectral.tif` → chạy `scripts/make_titiler_urls.py` để ghi `web/tiles.json` (đường dẫn COG tương đối, đã commit) → mở TiTiler tại `http://127.0.0.1:8000` (Swagger: `/docs`).
 Đổi cổng: `set PORT=8001` (Windows) hoặc `PORT=8001 bash scripts/run_titiler.sh`.
 
 Chỉ cần URL (không mở server): `python scripts/make_titiler_urls.py`.
 
 ## 2. Bốn lớp tile
 
-Thay `<COG>` bằng **đường dẫn tuyệt đối** tới COG đã URL-encode (script tự làm), ví dụ `D%3A%2FProject%2Fdata%2Foutputs%2Fcog_multispectral.tif`.
+Thay `<COG>` bằng đường dẫn COG đã URL-encode. Mặc định script ghi **đường dẫn tương đối so với gốc repo** — `data%2Foutputs%2Fcog_multispectral.tif` — để `web/tiles.json` dùng được trên mọi máy (đã commit); TiTiler phải khởi động từ gốc repo. Nếu server chạy từ thư mục khác, dùng `--absolute` để ghi đường dẫn tuyệt đối (ví dụ `D%3A%2FProject%2Fdata%2Foutputs%2Fcog_multispectral.tif`).
 
 | Lớp | Tham số | Ghi chú |
 | :--- | :--- | :--- |
@@ -43,7 +43,7 @@ http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=<COG>&expres
 | `bands=3,2,1` | **HTTP 400** — TiTiler bỏ qua `bands` (chỉ dùng cho STAC), trả cả 5 band uint16 → không mã hóa được PNG | Dùng `bidx=3&bidx=2&bidx=1` |
 | `expression=(b5-b3)/(b5+b3)` (không encode) | **HTTP 400** `Invalid expression syntax` — dấu `+` trong query bị hiểu là dấu cách | Encode `+` thành `%2B` (encode cả biểu thức cho chắc) |
 | RGB/CIR không có `rescale` | PNG 16-bit, trình duyệt hiển thị gần như đen | Thêm `rescale` theo phân vị 2–98% từng band |
-| `url=file:///...` trên Windows | Dễ lỗi đường dẫn | Dùng đường dẫn tuyệt đối thường `D:/...` (GDAL đọc trực tiếp) |
+| `url=file:///...` trên Windows | Dễ lỗi đường dẫn | Dùng đường dẫn tương đối `data/outputs/...` (server chạy từ gốc repo) hoặc tuyệt đối `D:/...` |
 
 ## 4. Nhúng vào Leaflet (cho Đức)
 

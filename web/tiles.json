@@ -1,0 +1,60 @@
+{
+  "titiler": "http://127.0.0.1:8000",
+  "cog": "data/outputs/cog_multispectral.tif",
+  "bounds_wgs84": [
+    -5.1905183,
+    5.9259351,
+    -5.1888641,
+    5.927597
+  ],
+  "minZoom": 14,
+  "maxNativeZoom": 22,
+  "rescale_percentiles": [
+    2,
+    98
+  ],
+  "band_rescale": {
+    "b1": [
+      12900,
+      39344
+    ],
+    "b2": [
+      10399,
+      39089
+    ],
+    "b3": [
+      6951,
+      39208
+    ],
+    "b4": [
+      11788,
+      44544
+    ],
+    "b5": [
+      12284,
+      46872
+    ]
+  },
+  "layers": [
+    {
+      "id": "rgb",
+      "name": "Ảnh trực giao RGB (3,2,1)",
+      "url": "http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=data%2Foutputs%2Fcog_multispectral.tif&bidx=3&bidx=2&bidx=1&rescale=6951,39208&rescale=10399,39089&rescale=12900,39344"
+    },
+    {
+      "id": "cir",
+      "name": "Màu giả hồng ngoại CIR (5,3,2)",
+      "url": "http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=data%2Foutputs%2Fcog_multispectral.tif&bidx=5&bidx=3&bidx=2&rescale=12284,46872&rescale=6951,39208&rescale=10399,39089"
+    },
+    {
+      "id": "ndvi",
+      "name": "NDVI (b5-b3)/(b5+b3)",
+      "url": "http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=data%2Foutputs%2Fcog_multispectral.tif&expression=%28b5-b3%29%2F%28b5%2Bb3%29&rescale=-0.2,0.8&colormap_name=rdylgn"
+    },
+    {
+      "id": "ndre",
+      "name": "NDRE (b5-b4)/(b5+b4)",
+      "url": "http://127.0.0.1:8000/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?url=data%2Foutputs%2Fcog_multispectral.tif&expression=%28b5-b4%29%2F%28b5%2Bb4%29&rescale=0,0.5&colormap_name=rdylgn"
+    }
+  ]
+}
