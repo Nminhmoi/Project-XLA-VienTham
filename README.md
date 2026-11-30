@@ -379,7 +379,7 @@ Checklist:
 | Band order | ✅ Chốt | 1 = Blue, 2 = Green, 3 = Red, 4 = RedEdge, 5 = NIR |
 | YOLO Detection | 🔄 Xong baseline pipeline; đang chuyển sang `palm` | Đã có `scripts/02_yolo_drone_detection.py`, `scripts/extract_rgb.py`, `scripts/test_outputs.py`. Baseline COCO (12 box `person` false positive) lưu tại `data/outputs/detections_person_baseline.geojson` (xem `docs/yolo_qa.md`). Đã duyệt class `palm` vào Contract 4.4.B — Hinh thực thi M1→M3 theo `docs/note_hinh_tan_cay.md` |
 | NDVI/NDRE/LULC | ✅ Xong script, output, QA & notebook demo | `scripts/03_spectral_ndvi_analysis.py`, `scripts/qa_spectral.py`, `lulc_summary.json`, `spectral_stats.json`, `ndvi.tif`, `ndre.tif`, `lulc_class.tif`, `ndvi_preview.png` (`2.51 ha`); QA 18/18 ĐẠT (`docs/spectral_qa.md`, `data/outputs/spectral_qa.json`); `notebooks/04_demo_pipeline.ipynb` (chạy 13,2 s, xuất 6 hình `docs/figures/demo_*`) |
-| WebGIS Dashboard | ✅ Xong khung + dashboard | `web/index.html`, `web/css/style.css`, `web/js/main.js`: Leaflet + nền OSM/Google Satellite, layer RGB/CIR/NDVI/NDRE (TiTiler), thanh độ mờ, legend, popup YOLO, biểu đồ LULC + phân bố confidence, responsive. Hướng dẫn: `web/README.md` — còn video demo (`docs/demo_video.mp4`) |
+| WebGIS Dashboard | ✅ Xong khung + dashboard | `web/index.html`, `web/css/style.css`, `web/js/main.js`: Leaflet + nền OSM/Google Satellite, layer RGB/CIR/NDVI/NDRE (TiTiler), thanh độ mờ, legend, popup YOLO, biểu đồ LULC + phân bố confidence, responsive. Leaflet/Chart.js chép sẵn ở `web/vendor/` nên chạy offline; `web/tiles.json` commit được (đường dẫn COG tương đối). Hướng dẫn: `web/README.md` — còn video demo (`docs/demo_video.mp4`, kịch bản: `docs/demo_video_script.md`) |
 
 > **Lưu ý YOLO:** pipeline đã chạy được (tiling → inference → NMS → pixel→GPS → GeoJSON đúng schema), nhưng 12 box `person` là kết quả **baseline COCO chưa kiểm chứng**. Kiểm tra thủ công cho thấy đa số là false positive do domain gap (kích thước 0,23–26 m, nằm trên tán lá/đất/rìa nền) — xem `docs/yolo_qa.md`. Không dùng số này làm số liệu "số người phát hiện" trong báo cáo; muốn có kết quả thực địa cần fine-tune model trên dữ liệu UAV.
 
@@ -498,7 +498,7 @@ NGÀY 07 — TỔNG DUYỆT & NỘP                ⭐ Checkpoint 4
 | 03 | • Nhúng 3 URL tile của Nam Anh; xử lý lỗi 404/CORS. | 3 lớp tile hiển thị trên bản đồ. | ✅ |
 | 04 | • Load `detections.geojson`, popup (lớp, confidence, tọa độ), style marker theo lớp. | Lớp AI hiển thị + click ra popup. | ✅ |
 | 05 | • Dashboard: đọc `lulc_summary.json`, vẽ bảng + biểu đồ (Chart.js). | Sidebar hiển thị tổng diện tích và % từng lớp. | ✅ |
-| 06 | • Responsive, tinh chỉnh UI, quay video demo 1–2 phút. | `docs/demo_video.mp4`. | 🔄 (UI xong, video chưa) |
+| 06 | • Responsive, tinh chỉnh UI, quay video demo 1–2 phút. | `docs/demo_video.mp4`. | 🔄 (UI xong, video chưa — kịch bản: `docs/demo_video_script.md`) |
 | 07 | • Demo chính thức. | — | ⬜ |
 
 ---
@@ -620,8 +620,9 @@ Project_XLA_VienTham/
 │   ├── index.html                   # Giao diện WebGIS Dashboard
 │   ├── css/
 │   │   └── style.css                # Style giao diện bản đồ và bảng thống kê
-│   └── js/
-│       └── main.js                  # Logic Leaflet kết nối TiTiler và nạp GeoJSON
+│   ├── js/
+│   │   └── main.js                  # Logic Leaflet kết nối TiTiler và nạp GeoJSON
+│   └── vendor/                      # Leaflet 1.9.4 + Chart.js 4.4.1 (chạy offline)
 ├── notebooks/
 │   └── 04_demo_pipeline.ipynb       # Notebook demo trực quan (chỉ đọc output, không xử lý lại)
 ├── docs/
