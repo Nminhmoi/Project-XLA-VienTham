@@ -1,0 +1,10 @@
+\ChuongKhongSo{Tóm tắt}
+
+Báo cáo trình bày pipeline xử lý ảnh UAV đa phổ trên bộ dữ liệu \ma|plot_B03| (Divo, Côte d'Ivoire), gồm hai nhánh phân tích song song xuất phát từ một Cloud-Optimized GeoTIFF 5 band đã chuẩn hóa. Ảnh orthomosaic từ Metashape được chuyển về hệ tọa độ EPSG:32630 với pixel 0,0413~m, tách band alpha thành mask nội bộ và ghi dạng COG; kết quả đạt 17/17 tiêu chí kiểm tra và tái lập giống hệt từng byte.
+
+Trên COG, nhánh AI fine-tune YOLO11n nhận diện tán cọ dầu và xuất 289 tán dạng GeoJSON kèm thống kê: mật độ 115,33~cây/ha, đường kính tán trung bình 4,49~m. Trên tập validation 6 tile, mô hình đạt precision 0,7149, recall 0,7037 và mAP@50 0,7318. Nhánh phổ tính NDVI/NDRE, phân lớp LULC 4 lớp theo ngưỡng Otsu phân tầng với tổng diện tích 2,5068~ha; bộ QA phổ đạt 18/18 kiểm tra. Các kết quả được phục vụ qua TiTiler dưới dạng tile động cho 4 lớp RGB/CIR/NDVI/NDRE và hiển thị trên dashboard Leaflet kèm lớp vectơ YOLO, popup và biểu đồ thống kê.
+
+Kết quả còn một số giới hạn: dữ liệu chưa hiệu chuẩn phản xạ nên NDVI/NDRE chỉ có ý nghĩa tương đối; LULC chưa có ground truth thực địa để tính Overall Accuracy; tập validation YOLO nhỏ và có nguy cơ rò rỉ do tile chồng lấn; kết quả suy luận phụ thuộc nguồn raster (chạy lại từ COG cho 253 hộp thay vì 289 hộp sinh từ ortho gốc).
+
+\medskip
+\noindent\textbf{Từ khóa:} ảnh UAV đa phổ, Cloud-Optimized GeoTIFF, YOLO, phát hiện tán cây, NDVI, NDRE, phân loại lớp phủ, WebGIS, TiTiler.

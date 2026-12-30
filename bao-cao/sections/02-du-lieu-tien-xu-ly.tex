@@ -1,0 +1,88 @@
+\chapter{Dữ liệu và tiền xử lý ảnh}
+
+\section{Khu vực nghiên cứu và dữ liệu}
+
+Khu vực nghiên cứu là lô plot\_B03 thuộc vùng Divo, Côte d'Ivoire, ở khoảng 5,927$^\circ$ vĩ Bắc và 5,190$^\circ$ kinh Tây. Ảnh thể hiện các tán cọ và thảm thực vật cùng một khoảnh đất trống; phạm vi phân tích là vùng được mask là hợp lệ trong orthomosaic.
+
+Dữ liệu đầu vào là orthomosaic đa phổ xuất từ Agisoft Metashape Pro, kích thước 4396 $\times$ 4411 pixel, kiểu số nguyên 16 bit. Tệp có sáu band: năm band phổ và một band Alpha biểu diễn vùng ảnh hợp lệ. CRS nguồn là EPSG:4326; pixel nguồn được biểu diễn theo độ. Các band phổ theo mô tả trong metadata gồm Blue, Green, Red, RedEdge và NIR. Thứ tự band này được dùng thống nhất trong các script, công thức phổ và URL TiTiler.
+
+\begin{table}[htbp]
+\caption{Thông tin chính của raster đầu vào và COG phân tích}
+\label{tab:du-lieu-cog}
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}LL@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Orthomosaic nguồn} & \textbf{COG phân tích} \\ \midrule
+Kích thước & 4396 $\times$ 4411 pixel & 4419 $\times$ 4434 pixel \\
+Band & 5 band phổ và Alpha & 5 band phổ \\
+Kiểu dữ liệu & uint16 & uint16, DN thô \\
+CRS & EPSG:4326 & EPSG:32630 (UTM 30N) \\
+Kích thước pixel & xấp xỉ $3,73\times10^{-7}$ độ & 0,0413 m \\
+Vùng hợp lệ & Alpha nguồn khoảng 75,61\% & Mask nội bộ khoảng 75,01\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Quy ước không gian và band}
+
+Thứ tự band được xác định bằng metadata \ma|Description|, không suy ra chỉ từ số lượng band hoặc \ma|ColorInterp|. Quy ước band 1--5 lần lượt là Blue, Green, Red, RedEdge và NIR. Ảnh RGB hiển thị theo thứ tự band 3--2--1; ảnh CIR sử dụng 5--3--2. NDVI dùng band 5 và 3, NDRE dùng band 5 và 4. Hình~\ref{fig:rgb-cir} so sánh hai cách tổ hợp màu này trên cùng một vùng ảnh.
+
+Khu vực nằm ở múi UTM 30, bán cầu Bắc, do đó hệ chiếu làm việc được chọn là EPSG:32630. Với độ phân giải 0,0413 m theo mỗi trục, diện tích một pixel là
+\begin{equation}
+  A_{px}=|\Delta X\,\Delta Y|=0{,}0413\times0{,}0413
+  =0{,}00170569\;\text{m}^2.
+  \label{eq:pixel-area}
+\end{equation}
+Phép tính diện tích lớp phủ ở Chương 3 sử dụng độ phân giải và CRS của COG, không dùng độ phân giải góc của orthomosaic nguồn.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{../docs/figures/demo_rgb.jpg}\\[2pt]
+    {\small (a) RGB (band 3--2--1)}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{../docs/figures/demo_cir.jpg}\\[2pt]
+    {\small (b) CIR (band 5--3--2)}
+  \end{minipage}
+  \caption{Hai cách biểu diễn màu từ COG trên plot\_B03: (a) ảnh RGB và (b) ảnh CIR giả màu.}
+  \label{fig:rgb-cir}
+\end{figure}
+
+\section{Quy trình chuẩn hóa orthomosaic}
+
+Script \ma|scripts/01_gdal_cog_preprocessing.py| thực hiện các bước tiền xử lý bằng rasterio/GDAL \cite{gdal2024}. Trước khi xử lý, script kiểm tra CRS nguồn và ánh xạ tên band phổ từ metadata; nếu không xác định được band thì yêu cầu truyền thứ tự tường minh thay vì âm thầm giả định.
+
+\subsection{Tạo mask và chiếu lại dữ liệu}
+
+Band Alpha được chuyển thành mask nhị phân, trong đó giá trị 0 biểu thị nền và giá trị 255 biểu thị pixel hợp lệ. Năm band phổ được chiếu sang EPSG:32630 với kích thước pixel 0,0413 m. Dữ liệu phổ dùng nội suy bilinear có khai báo alpha để loại ảnh hưởng của nền khi nội suy; mask dùng nội suy nearest-neighbour để giữ tính nhị phân. Pixel rìa không có nguồn dữ liệu hợp lệ bị loại khỏi mask. Giá trị của các pixel ngoài mask được ghi bằng 0 ở cả năm band.
+
+Mask được lưu bên trong GeoTIFF dưới dạng mask dùng chung cho dataset (\ma|PER_DATASET|). Cách tổ chức này giúp rasterio, GDAL và TiTiler nhận biết vùng không hợp lệ mà không coi band Alpha là một band phổ thứ sáu. COG đầu ra giữ dữ liệu phổ uint16, chưa gán scale hoặc offset.
+
+\subsection{Tổ chức Cloud-Optimized GeoTIFF}
+
+Raster đã chiếu được ghi thành Cloud-Optimized GeoTIFF (COG). Tệp sử dụng block 512 $\times$ 512 pixel, nén DEFLATE với predictor 2 và các overview ở hệ số 2, 4, 8, 16. Cấu trúc tiled và overview cho phép phần mềm đọc những khối cần thiết theo vùng hoặc mức phóng đại; nhờ đó COG phù hợp làm đầu vào chung cho phân tích và sinh tile bản đồ. Việc dùng COG không làm thay đổi ý nghĩa dữ liệu phổ.
+
+\section{Kết quả và kiểm tra COG}
+
+COG có kích thước 4419 $\times$ 4434 pixel, năm band theo đúng thứ tự quy ước, CRS EPSG:32630, pixel 0,0413 m và dung lượng xấp xỉ 178,9 MB. Tỷ lệ pixel hợp lệ sau phép chiếu là 75,01\%, thấp hơn Alpha nguồn do lưới đích và phép nội suy tạo thêm vùng rìa không hợp lệ. Các phép tính tiếp theo sử dụng mask của COG.
+
+Script \ma|scripts/validate_cog.py| kiểm tra cấu trúc COG, nén, block, overview, CRS, độ phân giải, kiểu dữ liệu, tên band và mask. Script cũng kiểm tra hai bất biến: pixel ngoài mask bằng 0 ở mọi band và không có pixel hợp lệ nào đồng thời bằng 0 trên cả năm band. Theo báo cáo kiểm thử của dự án, COG đạt 17/17 tiêu chí. Nhờ vậy raster này được dùng làm hợp đồng đầu vào thống nhất cho nhánh YOLO, nhánh phổ và TiTiler.
+
+\begin{table}[htbp]
+\caption{Thông số COG sau tiền xử lý}
+\label{tab:cog-ket-qua}
+\begin{tabularx}{\linewidth}{@{}P{4.1cm}L@{}}
+\toprule
+\textbf{Thông số} & \textbf{Kết quả} \\ \midrule
+Band & Blue, Green, Red, RedEdge, NIR \\
+CRS / độ phân giải & EPSG:32630 / 0,0413 m \\
+Kích thước / kiểu & 4419 $\times$ 4434 pixel / uint16 \\
+Mask hợp lệ & PER\_DATASET, xấp xỉ 75,01\% \\
+Layout / nén & COG / DEFLATE, PREDICTOR=2 \\
+Block / overview & 512 $\times$ 512 / 4 mức: 2, 4, 8, 16 \\
+Kiểm tra tự động & 17/17 tiêu chí đạt \\
+\bottomrule
+\end{tabularx}
+\end{table}

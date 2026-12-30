@@ -1,0 +1,140 @@
+\chapter{Phân tích ảnh: YOLO, NDVI/NDRE và LULC}
+
+\section{Phát hiện tán cọ dầu bằng YOLO}
+
+\subsection{Lựa chọn đối tượng và dữ liệu gán nhãn}
+
+Thử nghiệm ban đầu sử dụng mô hình YOLO tiền huấn luyện trên COCO để tìm người và phương tiện. Trên ảnh UAV nhìn gần vuông góc xuống mặt đất, kết quả baseline không phù hợp với mục tiêu kiểm kê: các hộp người thu được chủ yếu là dương tính giả do khác biệt miền dữ liệu. Nhóm chuyển sang nhận diện tán cọ dầu, một đối tượng có kích thước ảnh phù hợp hơn với độ phân giải mặt đất của dữ liệu. Kết quả baseline cũ chỉ được giữ làm tư liệu đối chiếu, không được dùng làm số liệu phát hiện chính thức.
+
+Ảnh RGB được cắt thành tile 640 $\times$ 640 pixel với độ chồng lấn khoảng 15\%. Bộ dữ liệu huấn luyện gồm 37 tile, chia thành 31 tile train và 6 tile validation. Tổng cộng có 318 hộp tán được kiểm tra trực quan: 264 hộp trong train và 54 hộp trong validation; trong đó có tile âm để mô hình học vùng không có tán. Mỗi tán rõ được gán một hộp bao sát mép lá; các tán mờ, bị che khuất nhiều, cây non nhỏ hoặc không thể tách riêng không được đưa vào nhãn.
+
+\subsection{Huấn luyện và suy luận}
+
+Mô hình nền là YOLO11n, fine-tune cho một lớp \ma|palm| với ảnh kích thước 640 pixel, batch 4 và tối đa 150 epoch. Trọng số tốt nhất được lưu tại \ma|docs/best.pt|. Trên tập validation sáu tile, báo cáo QA ghi nhận precision 0,7149, recall 0,7037, mAP@50 0,7318 và mAP@50--95 0,3178. Tập kiểm tra nhỏ nên các chỉ số này chỉ mô tả kết quả trên tập validation hiện có, chưa đại diện cho các khu vực hoặc thời điểm khác.
+
+Khi suy luận toàn ảnh, pipeline cắt các cửa sổ trượt, loại tile không hợp lệ theo mask, chuyển thứ tự kênh ảnh phù hợp với đầu vào Ultralytics, rồi áp dụng NMS với IoU 0,50. Một bước hậu xử lý bổ sung loại các hộp bị cắt tại biên tile và hộp trùng lồng nhau. Tọa độ hộp ở lưới raster được chuyển qua phép biến đổi affine và đổi sang EPSG:4326 trước khi xuất GeoJSON, để trình duyệt bản đồ có thể hiển thị đúng vị trí.
+
+\subsection{Kết quả phát hiện}
+
+Kết quả bàn giao gồm 289 polygon lớp \ma|palm| trong \ma|detections.geojson|. Schema được kiểm tra tự động: mỗi feature có polygon khép kín, tọa độ kinh độ/vĩ độ và các thuộc tính nhận dạng, confidence, tile nguồn cùng tâm hộp. Thống kê kèm theo ghi diện tích hợp lệ khoảng 2,5059 ha, mật độ 115,33 cây/ha và đường kính hộp ước tính trung bình 4,49 m (trung vị 3,78 m). Confidence của 289 hộp nằm trong khoảng 0,251--0,952.
+
+Đường kính nêu trên được suy ra từ kích thước hộp bao trên raster, vì vậy là thống kê hình học ước lượng chứ không phải phép đo đường kính tán đã kiểm chứng thực địa. Một số hộp lớn có thể bao nhiều tán hoặc nhiễu; cần thận trọng khi diễn giải mật độ và kích thước ở quy mô từng cây. Kết quả 289 hộp cũng được tạo từ ảnh RGB trực giao gốc; tài liệu kiểm thử ghi nhận chạy lại từ COG có thể cho số lượng khác do sai khác lưới khoảng 0,5--0,8 m so với vị trí nhãn. Nguồn raster phải được giữ nhất quán khi tái lập. Hình~\ref{fig:yolo-palm-overlay} minh họa kết quả phát hiện chồng trên ảnh RGB trực giao.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{../docs/figures/demo_palm_overlay.jpg}
+  \caption{Các tán cọ được YOLO phát hiện và chồng lên ảnh RGB trực giao.}
+  \label{fig:yolo-palm-overlay}
+\end{figure}
+
+\section{Phân tích NDVI, NDRE và phân lớp LULC}
+
+\subsection{Chỉ số phổ}
+
+NDVI biểu diễn tương phản giữa phản xạ cận hồng ngoại và đỏ; NDRE biểu diễn tương phản giữa cận hồng ngoại và RedEdge. Với quy ước band của COG, hai chỉ số được tính như sau:
+\begin{align}
+  \mathrm{NDVI} &= \frac{B_5-B_3}{B_5+B_3}, \\
+  \mathrm{NDRE} &= \frac{B_5-B_4}{B_5+B_4},
+\end{align}
+trong đó $B_3$ là Red, $B_4$ là RedEdge và $B_5$ là NIR. Trước phép cộng và trừ, giá trị uint16 được chuyển sang số thực để tránh tràn số. Pixel ngoài mask, pixel bão hòa ở các band dùng trong tính toán và pixel có mẫu số bằng không được đánh dấu không hợp lệ; kết quả raster chỉ số ghi các pixel này thành NaN. Hình~\ref{fig:ndvi-ndre} minh họa hai chỉ số này trên plot\_B03.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{../docs/figures/demo_ndvi.jpg}\\[2pt]
+    {\small (a) NDVI}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{../docs/figures/demo_ndre.jpg}\\[2pt]
+    {\small (b) NDRE}
+  \end{minipage}
+  \caption{Bản đồ NDVI (a) và NDRE (b) trên vùng hợp lệ của plot\_B03.}
+  \label{fig:ndvi-ndre}
+\end{figure}
+
+Ảnh chưa được hiệu chuẩn phản xạ. Vì vậy, các chỉ số và ngưỡng trong chương này mô tả tương đối bộ dữ liệu plot\_B03, không nên diễn giải như ngưỡng phổ quát hoặc so sánh trực tiếp với ảnh khác chưa chuẩn hóa.
+
+\subsection{Chọn ngưỡng và quy tắc phân lớp}
+
+Histogram NDVI của vùng hợp lệ có một nhóm giá trị thấp gắn với đất và một nhóm giá trị cao gắn với thực vật. Nhóm áp dụng Otsu phân tầng: ngưỡng tách thực vật với nhóm còn lại được ước lượng trên toàn ảnh; sau đó ước lượng riêng ngưỡng trong hai nhóm. Ba giá trị thô xấp xỉ 0,397, 0,109 và $-0,174$ được làm tròn đến bội số 0,05, tạo các ngưỡng $t_1=0,40$, $t_2=0,10$ và $t_3=-0,15$. Hình~\ref{fig:ndvi-histogram} minh họa phân bố NDVI cùng ba ngưỡng này; quy tắc phân lớp là:
+
+\begin{table}[htbp]
+\caption{Quy tắc phân lớp phủ theo NDVI}
+\label{tab:ndvi-lulc}
+\begin{tabularx}{\linewidth}{@{}P{1.3cm}P{5.2cm}L@{}}
+\toprule
+\textbf{Mã} & \textbf{Tên lớp} & \textbf{Điều kiện} \\ \midrule
+1 & Cây xanh tốt / tán dày & $\mathrm{NDVI}>0,40$ \\
+2 & Thảm cỏ / cây bụi & $0,10<\mathrm{NDVI}\leq0,40$ \\
+3 & Thực vật thưa / khô & $-0,15\leq\mathrm{NDVI}\leq0,10$ \\
+4 & Đất trống / đất lộ & $\mathrm{NDVI}<-0,15$ \\
+0 & Không có dữ liệu & Pixel không hợp lệ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngưỡng được chọn theo phân bố của chính ảnh và có thể điều chỉnh bằng tham số script. Lớp có NDVI âm được gọi là đất trống/đất lộ dựa trên đặc trưng phổ của khu vực: Red cao hơn NIR; không gán lớp nước vì phạm vi ảnh không ghi nhận mặt nước.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{../docs/figures/spectral_qa_histogram.png}
+  \caption{Phân bố NDVI và ba ngưỡng Otsu phân tầng $t_3=-0,15$; $t_2=0,10$; $t_1=0,40$.}
+  \label{fig:ndvi-histogram}
+\end{figure}
+
+\subsection{Diện tích và thống kê}
+
+Diện tích mỗi lớp được tính bằng số pixel hợp lệ thuộc lớp nhân với diện tích pixel tại Công thức~\ref{eq:pixel-area}; diện tích hecta bằng diện tích mét vuông chia 10.000. Sau khi loại pixel ngoài mask và pixel bão hòa, còn 14.696.741 pixel được phân lớp, tương ứng 25.068,08 m$^2$ hay 2,5068 ha.
+
+\begin{table}[htbp]
+\caption{Kết quả phân lớp LULC trên plot\_B03}
+\label{tab:ket-qua-lulc}
+\begin{tabularx}{\linewidth}{@{}P{4.4cm}r r r r@{}}
+\toprule
+\textbf{Lớp} & \textbf{Pixel} & \textbf{Diện tích (m$^2$)} & \textbf{Diện tích (ha)} & \textbf{Tỷ lệ} \\ \midrule
+Cây xanh tốt & 5.732.176 & 9.777,32 & 0,9777 & 39,00\% \\
+Thảm cỏ / cây bụi & 4.416.859 & 7.533,79 & 0,7534 & 30,05\% \\
+Thực vật thưa / khô & 1.692.116 & 2.886,23 & 0,2886 & 11,51\% \\
+Đất trống / đất lộ & 2.855.590 & 4.870,75 & 0,4871 & 19,43\% \\
+\textbf{Tổng} & \textbf{14.696.741} & \textbf{25.068,08} & \textbf{2,5068} & \textbf{99,99\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hai lớp thực vật đầu chiếm xấp xỉ 69,05\% diện tích hợp lệ. Kết quả QA ghi nhận NDVI trung bình giảm dần từ lớp 1 đến lớp 4 (0,511; 0,2837; $-0,0252$; $-0,3038$). Tương quan Pearson giữa NDVI và chỉ số xanh ExG trên mẫu 500.000 pixel là 0,638. Khi đối chiếu 289 hộp tán cọ với raster lớp phủ, 84,4\% diện tích trong hộp thuộc lớp 1 hoặc 2; lớp đất chiếm 7,6\%, thấp hơn tỷ lệ 19,4\% trên toàn ảnh. Đây là các kiểm tra nhất quán gián tiếp, không thay thế đánh giá bằng mẫu thực địa. Bản đồ phân lớp LULC được trình bày trong Hình~\ref{fig:ket-qua-lulc}, còn Hình~\ref{fig:lulc-in-boxes} so sánh thành phần lớp phủ trong hộp tán với toàn ảnh.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{../docs/figures/demo_lulc.png}
+  \caption{Bản đồ phân lớp LULC theo ba ngưỡng NDVI trên plot\_B03.}
+  \label{fig:ket-qua-lulc}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{../docs/figures/spectral_qa_palm.png}
+  \caption{Thành phần lớp phủ trong 289 hộp tán cọ (YOLO) so với toàn ảnh.}
+  \label{fig:lulc-in-boxes}
+\end{figure}
+
+\section{Đánh giá và giới hạn phân tích}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{../docs/figures/spectral_qa_profile.png}
+  \caption{Phổ DN trung bình theo năm band của bốn lớp LULC (chưa hiệu chuẩn phản xạ).}
+  \label{fig:spectral-profile}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{../docs/figures/spectral_qa_crops.png}
+  \caption{Đối chiếu RGB (band 3--2--1), NDVI và LULC trên ba vùng tiêu biểu: đất trống tây bắc, vùng chuyển tiếp và rừng cọ.}
+  \label{fig:spectral-crops}
+\end{figure}
+
+Script \ma|scripts/qa_spectral.py| thực hiện 18 kiểm tra, gồm phép tính diện tích, đối chiếu số pixel giữa raster và JSON, kiểm tra lớp 0 so với pixel NaN, phân lớp lại từ NDVI, miền giá trị chỉ số và thứ tự phổ trung bình các lớp. Theo tệp QA, cả 18 kiểm tra đều đạt; sai khác tổng diện tích 0,01 m$^2$ đến từ làm tròn từng lớp. Phổ DN trung bình của bốn lớp (Hình~\ref{fig:spectral-profile}) cho thấy lớp 1 có NIR cao nhất và Red thấp nhất, trong khi lớp 4 có Red vượt NIR, phù hợp với đặc trưng thực vật và đất trống. Hình~\ref{fig:spectral-crops} đối chiếu trực quan RGB, NDVI và LULC tại ba vùng đất trống, chuyển tiếp và rừng cọ.
+
+Kiểm tra độ nhạy cho thấy dịch ngưỡng $t_1$ đi 0,05 làm tỷ lệ giữa lớp 1 và lớp 2 thay đổi khoảng 8,3--9,5 điểm phần trăm. Hai ngưỡng $t_2$ và $t_3$ gây thay đổi khoảng 2,4--2,7 điểm phần trăm. Do chưa có dữ liệu tham chiếu thực địa, không thể tính độ chính xác phân lớp tổng thể hoặc ma trận nhầm lẫn. Phân lớp theo từng pixel cũng tạo vùng chuyển tiếp lốm đốm ở mép tán. Các kết quả diện tích vì thế cần được hiểu cùng hạn chế về hiệu chuẩn, ngưỡng và độ phân giải không gian.

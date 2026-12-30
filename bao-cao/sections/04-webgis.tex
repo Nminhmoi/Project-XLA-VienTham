@@ -1,0 +1,78 @@
+\chapter{TiTiler và dashboard WebGIS}
+
+\section{Kiến trúc phục vụ bản đồ}
+
+Dashboard WebGIS kết hợp raster COG, các sản phẩm phân tích và lớp vectơ phát hiện tán cọ. COG được giữ làm nguồn raster duy nhất; TiTiler đọc raster và sinh tile theo yêu cầu, còn ứng dụng Leaflet nạp tile cùng GeoJSON và JSON thống kê. Cách này tránh phải tạo trước nhiều bộ ảnh PNG cho từng mức zoom và từng cách hiển thị.
+
+\begin{center}
+\begin{tabular}{@{}l c l c l@{}}
+COG 5 band & $\longrightarrow$ & TiTiler & $\longrightarrow$ & RGB / CIR / NDVI / NDRE \\
+GeoJSON YOLO & $\searrow$ & Leaflet & & Bản đồ và popup \\
+JSON thống kê & $\nearrow$ & Dashboard & & Biểu đồ và chỉ số \\
+\end{tabular}
+\end{center}
+
+TiTiler nhận yêu cầu tile theo lưới WebMercatorQuad. Server chọn mức overview phù hợp, đọc các block cần thiết từ COG, chiếu dữ liệu sang Web Mercator, áp mask và mã hóa kết quả thành PNG. Với RGB/CIR, URL chỉ định band và khoảng rescale; với NDVI/NDRE, URL cung cấp biểu thức chỉ số, khoảng rescale và colormap. Các URL cùng bounds raster được sinh bởi \ma|scripts/make_titiler_urls.py| và lưu trong \ma|web/tiles.json|.
+
+\section{Các lớp bản đồ}
+
+Hệ thống cung cấp bốn lớp raster. RGB dùng thứ tự band 3--2--1; CIR dùng 5--3--2 để đưa NIR vào kênh đỏ; NDVI được tính từ band 5 và 3, NDRE từ band 5 và 4. Hai lớp chỉ số được rescale và tô màu để hỗ trợ quan sát. Do dữ liệu đầu vào là DN thô chưa hiệu chuẩn phản xạ, dải màu của các lớp chỉ số là quy ước hiển thị, không phải thang đo phản xạ tuyệt đối.
+
+\begin{table}[htbp]
+\caption{Các lớp raster do TiTiler cung cấp}
+\label{tab:webgis-layers}
+\begin{tabularx}{\linewidth}{@{}P{2.5cm}P{4.5cm}L@{}}
+\toprule
+\textbf{Lớp} & \textbf{Nguồn / biểu thức} & \textbf{Trình bày} \\ \midrule
+RGB & Band 3, 2, 1 & Rescale theo phân vị dữ liệu từng band \\
+CIR & Band 5, 3, 2 & NIR hiển thị ở kênh đỏ \\
+NDVI & $(B_5-B_3)/(B_5+B_3)$ & Rescale $[-0,2;0,8]$, colormap RdYlGn \\
+NDRE & $(B_5-B_4)/(B_5+B_4)$ & Rescale $[0;0,5]$, colormap RdYlGn \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chức năng dashboard}
+
+Giao diện được xây dựng bằng HTML, CSS và JavaScript thuần với Leaflet. Người dùng có thể chọn nền OpenStreetMap hoặc Google Satellite, chuyển giữa bốn lớp UAV, điều chỉnh độ mờ, đưa bản đồ về phạm vi ảnh và xem tọa độ con trỏ. Layer control chỉ bật một lớp raster UAV tại một thời điểm để tránh chồng nhiều ảnh phân tích lên nhau.
+
+Lớp YOLO được nạp từ \ma|detections.geojson|. Mỗi polygon có popup hiển thị mã đối tượng, confidence, tọa độ, tile nguồn và đường kính tán ước lượng. Phần dashboard đọc \ma|lulc_summary.json| và \ma|palm_stats.json| để trình bày tỷ lệ/diện tích bốn lớp, số tán, diện tích hợp lệ, mật độ và phân bố confidence. Có thể mở trực tiếp một lớp hoặc popup bằng tham số URL, thuận tiện cho demo và chụp hình. Giao diện tổng thể và popup đối tượng lần lượt được minh họa trong Hình~\ref{fig:webgis-dashboard} và Hình~\ref{fig:webgis-popup}.
+
+Leaflet và Chart.js được lưu cục bộ trong \ma|web/vendor/|, nên giao diện không cần tải hai thư viện này từ CDN. Các tile UAV và dữ liệu AI có thể được phục vụ trong mạng nội bộ; nền bản đồ OSM và Google Satellite vẫn phụ thuộc kết nối Internet. Ứng dụng phải được mở qua HTTP để trình duyệt cho phép tải JSON/GeoJSON; mở trực tiếp bằng \ma|file://| sẽ bị giới hạn truy cập tài nguyên.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{../docs/figures/webgis_dashboard.png}
+  \caption{Dashboard WebGIS tích hợp lớp ảnh, lớp tán cọ và các thống kê.}
+  \label{fig:webgis-dashboard}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{../docs/figures/webgis_popup.png}
+  \caption{Popup thông tin một đối tượng tán cọ trên bản đồ.}
+  \label{fig:webgis-popup}
+\end{figure}
+
+\section{Vận hành và đánh giá}
+
+TiTiler được khởi chạy bằng script trong thư mục \ma|scripts/|; script đưa working directory về gốc repository để URL tương đối trong \ma|tiles.json| tham chiếu đúng COG. Web tĩnh có thể được phục vụ bằng HTTP server tại gốc dự án. Dashboard nhận biết trạng thái TiTiler và hiển thị thông báo phù hợp khi server chưa hoạt động hoặc cấu hình tile chưa có.
+
+Trong benchmark cục bộ ở zoom 16--20, bốn lớp được gọi tổng cộng 176 lượt, mỗi tile được yêu cầu hai lần để quan sát lượt đầu và lượt lặp. Tất cả trả HTTP 200. Thời gian trung vị theo lớp và zoom nằm trong khoảng xấp xỉ 38--90 ms; thời gian lớn nhất được ghi nhận là 119 ms. Đây là số đo trên máy thử nghiệm với server và raster chạy cục bộ, không đại diện cho độ trễ khi triển khai qua mạng diện rộng.
+
+\begin{table}[htbp]
+\caption{Tóm tắt kiểm tra hiệu năng tile cục bộ}
+\label{tab:tile-benchmark}
+\begin{tabularx}{\linewidth}{@{}P{4.3cm}L@{}}
+\toprule
+\textbf{Chỉ tiêu} & \textbf{Kết quả} \\ \midrule
+Zoom kiểm tra & 16--20 \\
+Số lượt gọi & 176 (RGB, CIR, NDVI, NDRE) \\
+Mã HTTP khác 200 & 0 \\
+Thời gian trung vị ghi nhận & khoảng 38--90 ms/tile \\
+Thời gian lớn nhất & 119 ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong quá trình tích hợp, URL dùng \ma|localhost| gây độ trễ do Windows thử IPv6 trước trong khi server bind IPv4. Cấu hình được đổi sang \ma|127.0.0.1|; benchmark sau chỉnh sửa không ghi nhận lỗi HTTP. COG giới hạn mức zoom gốc đến 22; ở zoom cao hơn Leaflet phóng tile mức 22 thay vì yêu cầu mức không tồn tại. Hệ thống hiện hướng đến demo một máy; triển khai nhiều người dùng cần nơi lưu COG qua HTTP/object storage và cơ chế cache tile.

@@ -31,7 +31,7 @@
   ```bash
   python3 scripts/train_palm_yolo.py --model yolo11n.pt --batch 4 --epochs 150 --patience 35 --close-mosaic 15
   ```
-- **Cấu hình:** `yolo11n.pt` (2,597,051 tham số), `imgsz=640`, `batch=4`, `epochs=150` (`0.222` giờ trên CPU `Apple M1 Pro`).
+- **Cấu hình:** `yolo11n.pt` (2.604.883 tham số, kiểm lại bằng `sum(p.numel() for p in model.parameters())`), `imgsz=640`, `batch=4`, `epochs=150` (`0.222` giờ trên CPU `Apple M1 Pro`).
 - **Tập dữ liệu:** 31 tile Train (`264` box, gồm 3 tile âm rỗng) / 6 tile Val (`54` box, gồm 1 tile âm `r003_c001`, 1 tile thưa `r003_c002`, 4 tile tán cọ `r002_c004`, `r004_c003`, `r006_c003`, `r006_c004`).
 
 | Lần chạy | Cấu hình & Nhãn | Precision (P) | Recall (R) | $mAP_{50}$ | $mAP_{50-95}$ | Kết luận M2 |

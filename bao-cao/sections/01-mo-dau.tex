@@ -1,0 +1,59 @@
+\chapter{Mở đầu}
+
+\section{Lý do chọn đề tài}
+
+Máy bay không người lái (UAV) có thể thu nhận ảnh ở độ cao thấp, nhờ đó cung cấp dữ liệu không gian có độ phân giải mặt đất ở mức centimét trên những khu vực nông nghiệp và lâm nghiệp. Khi cảm biến ghi nhận đồng thời các dải ánh sáng nhìn thấy, RedEdge và cận hồng ngoại (NIR), ảnh không chỉ mô tả hình dạng bề mặt mà còn cung cấp tín hiệu phổ để khảo sát trạng thái thực vật. Kết hợp ảnh đa phổ với các phương pháp xử lý ảnh và học sâu vì vậy mở ra khả năng kiểm kê cây trồng, mô tả lớp phủ và trình bày kết quả trên bản đồ.
+
+Để sử dụng hiệu quả, ảnh UAV cần qua nhiều bước xử lý. Ảnh chụp riêng lẻ phải được ghép thành orthomosaic; dữ liệu sau đó cần được kiểm tra thứ tự band, hệ quy chiếu, kích thước pixel và vùng NoData trước khi phân tích. Nếu kích thước pixel còn biểu diễn bằng độ, phép tính diện tích theo mét vuông không thể thực hiện trực tiếp. Nếu vùng nền hoặc band Alpha không được xử lý nhất quán, giá trị biên có thể làm sai chỉ số phổ. Mặt khác, một raster lớn không thuận tiện để truyền và hiển thị nguyên khối trên trình duyệt. Do đó, cần một quy trình kết nối tiền xử lý không gian, phân tích ảnh, kiểm tra kết quả và cung cấp dữ liệu bản đồ.
+
+Đề tài lựa chọn bộ ảnh UAV đa phổ plot\_B03 tại khu vực Divo, Côte d'Ivoire để triển khai quy trình này. Khu vực có các tán cọ dầu và thảm thực vật xen kẽ với vùng đất trống, tạo điều kiện khảo sát đồng thời bài toán phát hiện tán cây và phân tích chỉ số thực vật. Từ orthomosaic, nhóm xây dựng COG làm đầu vào dùng chung, phát triển nhánh YOLO nhận diện tán cọ dầu, nhánh NDVI/NDRE và phân loại lớp phủ, sau đó tích hợp sản phẩm lên WebGIS. Qua đó, đồ án vận dụng kiến thức xử lý ảnh vào một chuỗi ứng dụng có đầu ra không gian và có thể kiểm tra bằng dữ liệu thực nghiệm.
+
+\section{Mục tiêu và nhiệm vụ}
+
+\subsection{Mục tiêu tổng quát}
+
+Xây dựng và đánh giá một pipeline xử lý ảnh UAV đa phổ cho khu plot\_B03, chuyển orthomosaic thành các sản phẩm không gian có thể phân tích và trực quan hóa. Pipeline hướng tới việc tổ chức dữ liệu đầu vào nhất quán, tạo kết quả phát hiện và phân lớp có tọa độ địa lý, đồng thời cung cấp các lớp ảnh và thống kê qua dashboard WebGIS.
+
+\subsection{Nhiệm vụ cụ thể}
+
+Để đạt mục tiêu trên, đồ án thực hiện các nhiệm vụ sau:
+\begin{enumerate}
+  \item Kiểm tra metadata và thứ tự năm band phổ Blue, Green, Red, RedEdge, NIR; chuyển orthomosaic sang EPSG:32630, xử lý Alpha thành mask nội bộ và lưu thành COG 5 band.
+  \item Xây dựng nhánh phát hiện tán cọ dầu bằng mô hình YOLO được fine-tune trên các tile gán nhãn của khu vực nghiên cứu; xử lý kết quả trùng ở phần chồng lấn, chuyển polygon từ tọa độ pixel sang GeoJSON EPSG:4326 và tính một số thống kê tán.
+  \item Tính NDVI và NDRE từ các band tương ứng; xác định các ngưỡng NDVI từ phân bố dữ liệu, phân loại bốn lớp phủ và tính diện tích theo độ phân giải của raster trong hệ tọa độ mét.
+  \item Cấu hình TiTiler để tạo tile động RGB, CIR, NDVI và NDRE; xây dựng dashboard Leaflet hiển thị các lớp ảnh, đối tượng YOLO và thống kê lớp phủ.
+  \item Kiểm tra cấu trúc COG, hợp đồng dữ liệu giữa các nhánh, tính nhất quán của kết quả phổ và khả năng chạy lại pipeline trên một bản sao dự án.
+\end{enumerate}
+
+\section{Đối tượng và phạm vi nghiên cứu}
+
+\subsection{Đối tượng nghiên cứu}
+
+Đối tượng nghiên cứu là quy trình xử lý orthomosaic UAV đa phổ và các sản phẩm dẫn xuất phục vụ khảo sát hiện trạng một lô trồng cọ dầu. Dữ liệu chính là ảnh plot\_B03 gồm năm band Blue, Green, Red, RedEdge và NIR. Các band được tổ chức theo thứ tự đã xác minh trong metadata; band Red, RedEdge và NIR lần lượt được dùng trong công thức NDVI và NDRE. Raster phân tích sau tiền xử lý sử dụng EPSG:32630, kích thước pixel 0,0413~m và mask nội bộ để xác định vùng hợp lệ.
+
+\subsection{Phạm vi}
+
+Đồ án tập trung vào một lô plot\_B03 tại Divo, Côte d'Ivoire, từ một bộ ảnh UAV và một thời điểm thu nhận. Phần phân tích phổ làm việc trên vùng hợp lệ của COG, có diện tích xấp xỉ 2,51~ha. Nhánh phát hiện chỉ xét một lớp đối tượng \ma|palm| (tán cọ dầu), sử dụng bộ tile của chính khu vực này để huấn luyện và đánh giá. Sản phẩm bản đồ gồm các lớp RGB, CIR, NDVI, NDRE và lớp vector phát hiện; hệ thống được triển khai cho mục đích trình diễn nội bộ.
+
+Phạm vi đề tài không bao gồm so sánh biến động giữa nhiều thời điểm, kiểm kê trên nhiều lô, hiệu chuẩn bức xạ bằng tấm chuẩn, hay xây dựng dịch vụ WebGIS triển khai công cộng. Giá trị phổ hiện có là DN thô, chưa được hiệu chuẩn phản xạ; vì vậy NDVI, NDRE và ngưỡng phân lớp được diễn giải trong phạm vi bộ ảnh này. Phân lớp LULC chưa có dữ liệu kiểm định thực địa độc lập. Tập validation YOLO gồm sáu tile, do đó các chỉ số đánh giá cần được hiểu trong giới hạn quy mô tập kiểm tra và phạm vi dữ liệu cụ thể.
+
+\section{Phương pháp và quy trình thực hiện}
+
+Quy trình bắt đầu từ orthomosaic đa phổ xuất từ Agisoft Metashape. Nhóm kiểm tra mô tả band và mask, chiếu dữ liệu sang EPSG:32630, dùng phép nội suy phù hợp cho dữ liệu và mask, rồi tạo COG 5 band. COG là đầu vào không gian chung để các nhánh phân tích sử dụng cùng lưới raster và quy ước band.
+
+Ở nhánh AI, ảnh màu được trích từ các band nhìn thấy và chia thành các cửa sổ trượt 640~\ensuremath{\times}~640 pixel có phần chồng lấn. Mô hình YOLO11n được fine-tune cho lớp tán cọ dầu trên tile đã gán nhãn. Các hộp phát hiện được khử trùng lặp, lọc các mảnh bị cắt ở mép tile và đổi từ tọa độ pixel sang tọa độ địa lý bằng phép biến đổi affine của raster. Kết quả được lưu thành GeoJSON EPSG:4326 để sử dụng trong WebGIS. Cách tổ chức suy luận và hậu xử lý dựa trên công cụ Ultralytics YOLO \cite{ultralytics2024}.
+
+Ở nhánh phổ, NDVI được tính từ NIR và Red, còn NDRE được tính từ NIR và RedEdge. Các pixel ngoài mask, bão hòa hoặc có mẫu số bằng không được xử lý như pixel không hợp lệ. Phân lớp LULC sử dụng ba ngưỡng NDVI được gợi ý bằng Otsu phân tầng trên histogram và làm tròn để thuận tiện diễn giải. Với mỗi lớp, diện tích được tính bằng số pixel nhân với diện tích pixel suy ra từ độ phân giải UTM.
+
+Ở nhánh hiển thị, TiTiler đọc COG và tạo tile theo yêu cầu cho bốn cách biểu diễn RGB, CIR, NDVI và NDRE \cite{titiler2024}. Ứng dụng Leaflet nạp các tile cùng dữ liệu GeoJSON, hiển thị popup đối tượng và biểu đồ thống kê. Việc đánh giá kết hợp kiểm tra cấu trúc raster, schema đầu ra, đối chiếu thống kê và chạy thử end-to-end. Các script, dữ liệu nhãn và kết quả trung gian được lưu cùng dự án để hỗ trợ tái lập \cite{projectxla}.
+
+\section{Bố cục báo cáo}
+
+Ngoài phần đầu và tài liệu tham khảo, báo cáo gồm năm chương:
+\begin{itemize}
+  \item \textbf{Chương 1 -- Mở đầu:} trình bày lý do chọn đề tài, mục tiêu, nhiệm vụ, đối tượng, phạm vi và phương pháp thực hiện.
+  \item \textbf{Chương 2 -- Dữ liệu và tiền xử lý ảnh:} mô tả khu vực, dữ liệu UAV đa phổ, quy ước band và quy trình chuẩn hóa orthomosaic thành COG.
+  \item \textbf{Chương 3 -- Phân tích ảnh:} trình bày phương pháp phát hiện tán cọ dầu bằng YOLO và phân tích NDVI/NDRE, phân lớp LULC, cùng kết quả của hai nhánh.
+  \item \textbf{Chương 4 -- WebGIS:} trình bày cấu hình TiTiler, các lớp bản đồ và chức năng dashboard Leaflet.
+  \item \textbf{Chương 5 -- Kiểm thử và kết luận:} tổng hợp kiểm thử hệ thống, nhận xét kết quả, nêu hạn chế và đề xuất hướng phát triển.
+\end{itemize}

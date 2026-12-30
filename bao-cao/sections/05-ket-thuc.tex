@@ -1,0 +1,57 @@
+\chapter{Kiểm thử, kết luận và hướng phát triển}
+
+\section{Kiểm thử tích hợp}
+
+Phạm vi kiểm thử bao gồm chuỗi COG, YOLO, phân tích NDVI/NDRE và LULC, TiTiler, dashboard WebGIS và notebook demo. Các kiểm tra sử dụng script QA và kiểm thử đã có trong repository; mục tiêu là xác nhận định dạng đầu ra, tính nhất quán số liệu và khả năng hiển thị các nhánh trên cùng hệ quy chiếu.
+
+\begin{table}[htbp]
+\caption{Tổng hợp kết quả kiểm thử dự án}
+\label{tab:kiem-thu-tong-hop}
+\begin{tabularx}{\linewidth}{@{}P{3.2cm}P{7.1cm}L@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Phép kiểm tra} & \textbf{Kết quả ghi nhận} \\ \midrule
+COG & Cấu trúc, band, CRS, độ phân giải, mask và bất biến pixel & 17/17 tiêu chí đạt \\
+YOLO & Schema GeoJSON và thống kê đầu ra & 289/289 feature hợp lệ \\
+Phân tích phổ & Diện tích, miền chỉ số, phân lớp và đối chiếu raster/JSON & 18/18 kiểm tra đạt \\
+Unit test phổ & Kiểm thử hàm và đầu ra trên raster tổng hợp & 37 kiểm thử đạt \\
+Notebook & Chạy notebook từ đầu đến cuối & Không lỗi; khoảng 25,3 giây \\
+TiTiler & 176 yêu cầu tile ở zoom 16--20 & 0 lỗi HTTP; khoảng 38--90 ms trung vị \\
+WebGIS & Chức năng, responsive và console trình duyệt & Hiển thị đủ lớp và thống kê; không lỗi console \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kiểm thử trên bản clone sạch được mô tả trong tài liệu checkpoint ghi nhận pipeline chạy sau khi bổ sung các raster lớn theo hướng dẫn dữ liệu của nhóm; dữ liệu nhãn YOLO và mã nguồn nằm trong repository. Kết quả notebook được tái tạo mà không ghi đè các output phân tích. Các giới hạn về nguồn raster YOLO và tập validation được giữ nguyên khi diễn giải kết quả; kiểm tra schema không đồng nghĩa với xác nhận mọi phát hiện là đúng ngoài thực địa.
+
+\section{Kết luận}
+
+Đồ án đã xây dựng một quy trình xử lý ảnh UAV đa phổ cho lô plot\_B03, bắt đầu từ orthomosaic và kết thúc ở các lớp bản đồ cùng thống kê có thể xem trên WebGIS. Orthomosaic sáu band gồm năm band phổ và Alpha được chuẩn hóa thành COG năm band ở EPSG:32630, có mask nội bộ và cấu trúc overview. COG được dùng làm đầu vào chung, giúp duy trì cùng quy ước band, CRS và lưới raster cho các bước phân tích.
+
+Nhánh học sâu fine-tune YOLO11n để nhận diện tán cọ và xuất 289 polygon GeoJSON; thống kê đầu ra ghi mật độ 115,33 cây/ha. Nhánh phổ tạo NDVI và NDRE, phân lớp bốn nhóm phủ theo ngưỡng Otsu phân tầng và ước tính tổng diện tích hợp lệ 2,5068 ha. Các QA kiểm tra sự nhất quán raster, JSON, diện tích và quan hệ phổ giữa các lớp. TiTiler và Leaflet tích hợp bốn lớp raster, các đối tượng YOLO, popup và dashboard thống kê thành một giao diện demo.
+
+Kết quả đáp ứng mục tiêu tích hợp kỹ thuật của đồ án và có thể được tái lập bằng các script trong repository cùng dữ liệu lớn được cung cấp riêng. Tuy nhiên, sản phẩm hiện là kết quả thử nghiệm trên một lô và một lần bay; tính đúng đắn khoa học của các phát hiện/lớp phủ vẫn phụ thuộc chất lượng dữ liệu tham chiếu và điều kiện thu nhận.
+
+\section{Hạn chế}
+
+Thứ nhất, dữ liệu phổ là DN thô chưa hiệu chuẩn phản xạ. Do vậy NDVI/NDRE và các ngưỡng phân lớp chỉ có ý nghĩa tương đối trong ảnh đang xét; thay cảm biến, thời điểm hoặc quy trình hiệu chuẩn có thể làm thay đổi phân bố chỉ số. Thứ hai, LULC chưa được đối chiếu với mẫu thực địa độc lập, nên chưa thể tính ma trận nhầm lẫn, Overall Accuracy hay Kappa. Kiểm tra phổ và tương quan với RGB chỉ là bằng chứng nhất quán gián tiếp.
+
+Thứ ba, dữ liệu huấn luyện và validation YOLO còn nhỏ (31 tile train, 6 tile validation) và các tile có chồng lấn, do đó mức tổng quát hóa ra khu vực khác chưa được xác nhận. Số lượng hộp đầu ra phụ thuộc raster nguồn: tài liệu QA ghi nhận tái suy luận từ COG có thể khác output đã tạo từ ortho gốc do sai khác vị trí giữa hai lưới. Cuối cùng, kích thước hộp chỉ là ước lượng đường kính tán; các hộp lớn hoặc bao nhiều tán làm hạn chế việc dùng thống kê này như phép đo lâm nghiệp chính xác.
+
+\section{Hướng phát triển}
+
+Các hướng phát triển phù hợp gồm: hiệu chuẩn bức xạ bằng tấm chuẩn và metadata cảm biến; bổ sung mẫu kiểm định thực địa cho LULC; mở rộng dữ liệu gán nhãn YOLO sang nhiều vùng và chia tập theo khu vực để đánh giá khả năng tổng quát hóa; cố định rõ phiên bản raster dùng khi huấn luyện và suy luận; cải thiện phép đo tán bằng phân đoạn hoặc hậu xử lý hình học thay cho việc xem kích thước bounding box như đường kính thực. Về hệ thống, có thể đưa COG lên lưu trữ hỗ trợ HTTP range, thêm cache và triển khai TiTiler/WebGIS cho nhiều người dùng.
+
+\section{Lệnh tái lập chính}
+
+Các lệnh sau minh họa cách kiểm tra và chạy lại các phần chính từ thư mục gốc repository. YOLO cần checkpoint và thư viện theo cấu hình môi trường; TiTiler cần chạy đồng thời với HTTP server của giao diện.
+
+\begin{lstlisting}[language=bash,caption={Các lệnh kiểm tra và khởi chạy chính}]
+python scripts/validate_cog.py
+python scripts/test_outputs.py
+python scripts/03_spectral_ndvi_analysis.py
+python scripts/qa_spectral.py
+python -m pytest tests -q
+python -m nbconvert --to notebook --execute notebooks/04_demo_pipeline.ipynb
+\end{lstlisting}
+
+Để xem dashboard, chạy \ma|scripts/run_titiler.bat| và một HTTP server tại gốc dự án, sau đó mở thư mục \ma|web/| trên trình duyệt. Raster nguồn và một số output lớn không được lưu trong Git; cần đặt chúng theo đường dẫn và hướng dẫn trong tài liệu dữ liệu của dự án trước khi chạy pipeline đầy đủ.
