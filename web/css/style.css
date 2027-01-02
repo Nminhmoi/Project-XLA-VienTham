@@ -1,8 +1,3 @@
-/* ==========================================================================
-   WebGIS UAV đa phổ — giao diện dashboard
-   Bố cục: topbar + sidebar cuộn được + bản đồ full-height
-   ========================================================================== */
-
 :root {
   --bg: #08110f;
   --panel: #0f1e1b;
@@ -46,8 +41,6 @@ html, body {
   height: 100vh;
   height: 100dvh;
 }
-
-/* ---------- Topbar ---------- */
 
 .topbar {
   grid-area: topbar;
@@ -185,8 +178,6 @@ html, body {
 .icon-btn__bars::before { content: ""; top: -6px; }
 .icon-btn__bars::after { content: ""; top: 6px; }
 
-/* ---------- Sidebar ---------- */
-
 .sidebar {
   grid-area: sidebar;
   overflow-y: auto;
@@ -323,8 +314,6 @@ input[type="range"] {
   cursor: pointer;
 }
 
-/* ---------- Legend ---------- */
-
 .legend { font-size: 12.5px; }
 
 .legend__gradient {
@@ -378,8 +367,6 @@ input[type="range"] {
   margin-top: 6px;
 }
 
-/* ---------- Chart ---------- */
-
 .chart-wrap {
   position: relative;
   height: 186px;
@@ -411,8 +398,6 @@ input[type="range"] {
   max-width: 90px;
   line-height: 1.25;
 }
-
-/* ---------- Table ---------- */
 
 .data-table {
   width: 100%;
@@ -464,8 +449,6 @@ input[type="range"] {
   font-size: 10.5px;
   line-height: 1.5;
 }
-
-/* ---------- Stats ---------- */
 
 .stat-grid {
   display: grid;
@@ -541,8 +524,6 @@ input[type="range"] {
 .sidebar__footer p { margin: 0 0 4px; }
 .sidebar__footer code { color: #9fc4bc; }
 
-/* ---------- Map ---------- */
-
 #map {
   grid-area: map;
   background: #0a1412;
@@ -571,7 +552,6 @@ input[type="range"] {
   white-space: nowrap;
 }
 
-/* Leaflet popup chủ đề tối */
 .leaflet-popup-content-wrapper {
   background: #0f1e1b;
   color: var(--text);
@@ -628,8 +608,6 @@ input[type="range"] {
   background: linear-gradient(90deg, var(--warn), var(--accent));
 }
 
-/* ---------- Toast ---------- */
-
 .toast {
   position: fixed;
   left: 50%;
@@ -653,8 +631,6 @@ input[type="range"] {
 .toast--warn { border-color: rgba(240, 166, 58, 0.5); }
 .toast--error { border-color: rgba(242, 109, 109, 0.55); }
 .toast code { color: #9fc4bc; }
-
-/* ---------- Responsive ---------- */
 
 @media (max-width: 980px) {
   #app {

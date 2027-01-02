@@ -1,10 +1,3 @@
-/* ==========================================================================
-   WebGIS UAV đa phổ — Leaflet + dashboard
-   Dữ liệu: web/tiles.json (TiTiler), detections.geojson, lulc_summary.json,
-            palm_stats.json
-   Trang chạy được cả khi phục vụ từ thư mục gốc repo (…/web/) hoặc -d web.
-   ========================================================================== */
-
 (function () {
   "use strict";
 
@@ -19,12 +12,8 @@
     return;
   }
 
-  /* ----------------------------- Hằng số ----------------------------- */
-
-  // [west, south, east, north] — lấy từ COG, dùng khi chưa có tiles.json
   const AOI_FALLBACK = [-5.1905183, 5.9259351, -5.1888641, 5.927597];
 
-  // Thử lần lượt: phục vụ -d web (có web/data/) rồi phục vụ từ gốc repo
   const SOURCES = {
     tiles: ["tiles.json"],
     detections: ["data/outputs/detections.geojson", "../data/outputs/detections.geojson"],
@@ -32,7 +21,6 @@
     palms: ["data/outputs/palm_stats.json", "../data/outputs/palm_stats.json"],
   };
 
-  // Bảng màu LULC đồng bộ scripts/03_spectral_ndvi_analysis.py (thân thiện mù màu)
   const LULC_COLORS = ["#01665e", "#5ab4ac", "#e9d8a6", "#8c510a"];
   const PALM_COLOR = "#ffca4b";
 
@@ -60,8 +48,6 @@
     },
   };
 
-  /* ------------------------------ Tiện ích ---------------------------- */
-
   const $ = (id) => document.getElementById(id);
 
   const nf = (digits) =>
@@ -76,20 +62,17 @@
     }[c]));
   }
 
-  /** Tải JSON từ danh sách đường dẫn dự phòng, trả về object đầu tiên đọc được. */
   async function fetchFirst(paths) {
     for (const path of paths) {
       try {
         const res = await fetch(path, { cache: "no-cache" });
         if (res.ok) return { data: await res.json(), path };
       } catch (_) {
-        /* thử đường dẫn tiếp theo */
       }
     }
     throw new Error(`Không tải được: ${paths.join(" | ")}`);
   }
 
-  /** Diện tích polygon (m²) — xấp xỉ mặt phẳng cục bộ, đủ tốt cho vùng ~200 m. */
   function polygonAreaM2(ring) {
     if (!Array.isArray(ring) || ring.length < 4) return null;
     const R = 6378137;
@@ -108,12 +91,10 @@
     return Math.abs(acc / 2);
   }
 
-  /* ------------------------------- Trạng thái -------------------------- */
-
   const state = {
     opacity: 1,
     activeRaster: null,
-    raster: {},          // id -> { meta, layer, checkbox }
+    raster: {},
     cfg: null,
     yoloGroup: null,
     palmStats: null,
@@ -121,8 +102,6 @@
     tileOk: 0,
     tileErr: 0,
   };
-
-  /* ------------------------------- Bản đồ ----------------------------- */
 
   const map = L.map("map", {
     zoomControl: false,
@@ -157,8 +136,6 @@
     });
   });
 
-  /* --------------------------- Trạng thái server ----------------------- */
-
   const statusEl = $("server-status");
 
   function setStatus(kind, label) {
@@ -178,8 +155,6 @@
     }
   }
 
-  /* -------------------------------- Toast ------------------------------ */
-
   let toastTimer = null;
   function toast(message, kind) {
     const el = $("toast");
@@ -188,8 +163,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("is-visible"), 6500);
   }
-
-  /* --------------------------- Lớp ảnh TiTiler ------------------------- */
 
   async function loadRasterLayers() {
     const fieldset = $("raster-layers");
@@ -260,7 +233,6 @@
       state.raster[meta.id] = { meta, layer, checkbox };
     });
 
-    // ?layer=ndvi|rgb|cir|ndre để chia sẻ đúng lớp đang xem
     const wanted = new URLSearchParams(window.location.search).get("layer");
     const initial = wanted && state.raster[wanted] ? wanted : (cfg.layers[0] && cfg.layers[0].id);
     if (initial) activateRaster(initial);
@@ -278,8 +250,6 @@
     state.activeRaster = id;
     renderLegend();
   }
-
-  /* ------------------------------- Chú giải ---------------------------- */
 
   function renderLegend() {
     const box = $("legend");
@@ -319,8 +289,6 @@
     box.innerHTML = parts.join("");
   }
 
-  /* ------------------------------ Độ mờ --------------------------------- */
-
   const opacityInput = $("opacity");
   const opacityOut = $("opacity-value");
 
@@ -330,8 +298,6 @@
     opacityOut.textContent = `${pct}%`;
     Object.values(state.raster).forEach((item) => item.layer.setOpacity(state.opacity));
   });
-
-  /* ---------------------------- Lớp YOLO -------------------------------- */
 
   function palmPopup(feature) {
     const p = feature.properties || {};
@@ -352,7 +318,7 @@
       : null;
 
     return `
-      <p class="popup__title">🌴 Cọ dầu <span class="popup__badge">${escapeHtml(p.class_name || "palm")}</span></p>
+      <p class="popup__title">Cọ dầu <span class="popup__badge">${escapeHtml(p.class_name || "palm")}</span></p>
       <dl class="popup__grid">
         <dt>Mã</dt><dd>#${escapeHtml(p.id)}</dd>
         <dt>Độ tin cậy</dt><dd>${confPct}%</dd>
@@ -446,11 +412,9 @@
       else map.removeLayer(state.yoloGroup);
     });
 
-    // ?popup=<id> mở sẵn popup một cây (tiện chụp ảnh báo cáo/demo)
     const popupId = new URLSearchParams(window.location.search).get("popup");
     if (popupId) setTimeout(() => built.openPopup(popupId), 400);
 
-    // Thống kê độ tin cậy từ chính features
     const confs = features
       .map((f) => Number(f.properties && f.properties.confidence))
       .filter((v) => Number.isFinite(v));
@@ -469,8 +433,6 @@
       renderConfChart(confs);
     }
   }
-
-  /* ----------------------------- Dashboard ----------------------------- */
 
   async function loadLulc() {
     const tbody = $("lulc-table").querySelector("tbody");
@@ -519,7 +481,7 @@
     try {
       ({ data } = await fetchFirst(SOURCES.palms));
     } catch (err) {
-      return; // đã có số liệu từ GeoJSON
+      return;
     }
 
     state.palmStats = data;
@@ -529,8 +491,6 @@
     const crown = data.crown_diameter_m || {};
     $("palm-diameter").innerHTML = `${nf(2).format(crown.mean || 0)}<small>m</small>`;
   }
-
-  /* ------------------------------- Biểu đồ ----------------------------- */
 
   const charts = {};
 
@@ -647,9 +607,6 @@
     });
   }
 
-  /* ------------------------- Tương tác giao diện ----------------------- */
-
-  // Toggle sidebar trên mobile
   const sidebar = $("sidebar");
   const backdrop = $("sidebar-backdrop");
   const toggleBtn = $("sidebar-toggle");
@@ -670,14 +627,12 @@
     if (window.matchMedia("(max-width: 980px)").matches) setSidebar(false);
   });
 
-  // Nút về vùng ảnh
   $("btn-fit").addEventListener("click", () => {
     const b = state.cfg && state.cfg.bounds_wgs84;
     const [w, s, e, n] = b || AOI_FALLBACK;
     map.fitBounds([[s, w], [n, e]], { padding: [24, 24] });
   });
 
-  // Toạ độ con trỏ
   const coordEl = $("coord");
   map.on("mousemove", (e) => {
     coordEl.textContent = `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
@@ -686,13 +641,10 @@
     coordEl.textContent = "—";
   });
 
-  /* ------------------------------- Khởi động --------------------------- */
-
   async function init() {
     const [w, s, e, n] = AOI_FALLBACK;
     map.fitBounds([[s, w], [n, e]], { padding: [20, 20] });
 
-    // song song: layer tile, vector, hai nguồn số liệu
     await Promise.allSettled([
       loadRasterLayers(),
       loadYoloLayer(),

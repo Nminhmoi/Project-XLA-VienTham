@@ -443,9 +443,9 @@ NGÀY 07 — TỔNG DUYỆT & NỘP                ⭐ Checkpoint 4
 | :---: | :--- | :--- | :---: |
 | 01 | • Chạy `gdalinfo -stats` xác minh `multispectral_ortho.tif` và `cog_multispectral.tif` (5 band, EPSG:32630, pixel 0.0413 m, mask).<br>• Tạo skeleton repo: `scripts/`, `web/css/`, `web/js/`, `docs/`, `data/outputs/`.<br>• Viết `requirements.txt`.<br>• Phát dữ liệu + link repo cho nhóm. | `docs/band_order.md` (bảng band, CRS, pixel size, mask); `requirements.txt`; cấu trúc thư mục chuẩn. | ✅ |
 | 02 | • Viết **hợp đồng dữ liệu** (schema `detections.geojson`, `lulc_summary.json`).<br>• Review script của Nam Anh, Hinh, Quang Anh. | `docs/data_contract.md`. | ✅ |
-| 03 | • Nghiệm thu **Checkpoint 1**: 3 script chạy được trên COG, có output thô. | `docs/checkpoint_01.md` (kết quả + lỗi còn lại). | ✅ |
-| 04 | • Kiểm tra output đúng schema.<br>• Nghiệm thu **Checkpoint 2**. | `docs/checkpoint_02.md`. | ✅ |
-| 05 | • Điều phối test end-to-end, ghi log lỗi và phân công sửa.<br>• Nghiệm thu **Checkpoint 3**. | `docs/test_report.md`; `docs/checkpoint_03.md`. | ✅ |
+| 03 | • Nghiệm thu **Checkpoint 1**: 3 script chạy được trên COG, có output thô.<br>• Triển khai logic WebGIS (`web/js/main.js`): Leaflet, 4 lớp tile TiTiler, popup, biểu đồ, offline. | `docs/checkpoint_01.md` (kết quả + lỗi còn lại); `web/js/main.js`. | ✅ |
+| 04 | • Kiểm tra output đúng schema.<br>• Phối hợp nhánh YOLO: suy luận toàn ảnh, sửa lỗi đảo kênh RGB→BGR và lọc mảnh vỡ mép tile (`scripts/02_yolo_drone_detection.py`) → 399 box thô → 289 tán.<br>• Nghiệm thu **Checkpoint 2**. | `docs/checkpoint_02.md`. | ✅ |
+| 05 | • Điều phối test end-to-end, ghi log lỗi và phân công sửa.<br>• Phối hợp nhánh YOLO: kiểm định schema 4.4.B đạt 100%, đối chiếu chéo với nhánh phổ (84,4% diện tích box thuộc thực vật), tổng hợp hạn chế và hướng phát triển.<br>• Nghiệm thu **Checkpoint 3**. | `docs/test_report.md`; `docs/checkpoint_03.md`. | ✅ |
 | 06 | • Ghép báo cáo từ phần chuyên môn của 4 thành viên.<br>• Rà soát số liệu, hình ảnh, chú thích bảng biểu. | `docs/BaoCao_DoAn.docx` (bản nháp ≥ 80%). | ⬜ |
 | 07 | • Chốt bản cuối, tổng duyệt, nộp. | `docs/BaoCao_DoAn.docx` (bản cuối). | ⬜ |
 
@@ -470,8 +470,8 @@ NGÀY 07 — TỔNG DUYỆT & NỘP                ⭐ Checkpoint 4
 | 01 | • Cài `ultralytics`, tải base weights YOLO (`yolo11n.pt`).<br>• Dọn dẹp kết quả cũ, đồng bộ Schema 4.4.B (thêm class `palm`). | `docs/yolo_setup.md`, `scripts/test_outputs.py`. | ✅ |
 | 02 | • Cắt tile 640×640 overlap 15% (ưu tiên COG 4.4.A, stretch chung, mask nội bộ) → Lập bộ dữ liệu **318 nhãn `palm`** kiểm tra trực quan (`31 train / 6 val`). | `data/yolo_palm/` (nhãn + `data.yaml`), `scripts/extract_rgb.py`, `scripts/prepare_palm_dataset.py`, `scripts/test_dataset.py`. | ✅ |
 | 03 | • Fine-tune `yolo11n.pt` (`batch=4`, `epochs=150`), đạt **`mAP50 = 0.7319`** (`P = 0.7149`, `R = 0.7037`). | `docs/best.pt`, `docs/results.csv`, `docs/confusion_matrix.png`. | ✅ |
-| 04 | • Chạy inference toàn ảnh `02_yolo_drone_detection.py` (`conf=0.25`, `iou=0.50`, lọc mép tile & NoData), chuyển pixel → GPS, xuất GeoJSON 4.4.B. | `data/outputs/detections.geojson` (**289 Features** `palm`), `data/outputs/detections_raw.json` (399 thô). | ✅ |
-| 05 | • QA: thống kê **289 cây**, diện tích **2.5059 ha**, mật độ **115.33 cây/ha**, đường kính tán TB **4.49 m**; kiểm thử Schema 4.4.B pass 100%. | `docs/yolo_qa.md`, `data/outputs/palm_stats.json`, `docs/figures/detections_palm.jpg`. | ✅ |
+| 04 | • Phối hợp cùng Minh chạy inference toàn ảnh `02_yolo_drone_detection.py` (`conf=0.25`, `iou=0.50`, lọc mép tile & NoData), chuyển pixel → GPS, xuất GeoJSON 4.4.B. | `data/outputs/detections.geojson` (**289 Features** `palm`), `data/outputs/detections_raw.json` (399 thô). | ✅ |
+| 05 | • Phối hợp cùng Minh QA: thống kê **289 cây**, diện tích **2.5059 ha**, mật độ **115.33 cây/ha**, đường kính tán TB **4.49 m**; kiểm thử Schema 4.4.B pass 100%. | `docs/yolo_qa.md`, `data/outputs/palm_stats.json`, `docs/figures/detections_palm.jpg`. | ✅ |
 | 06 | • Viết mục báo cáo YOLO (kiến trúc, tiling, NMS, affine transform, fine-tuning cọ dầu). | Bản thảo mục YOLO gửi Minh (Markdown/Docx) + ảnh minh họa. | 🔄 |
 | 07 | • Trực nhánh AI khi demo. | Sẵn sàng demo pipeline. | 🔄 |
 
@@ -487,18 +487,18 @@ NGÀY 07 — TỔNG DUYỆT & NỘP                ⭐ Checkpoint 4
 | 06 | • Viết mục báo cáo NDVI/NDRE/LULC + công thức.<br>• Xuất ảnh từ notebook vào `docs/figures/` để chèn báo cáo. | Bản thảo gửi Minh; `docs/figures/` (RGB, CIR, NDVI, LULC, detection overlay). | ✅ `docs/baocao_quang_anh_gd4_ndvi_lulc.md` + 6 hình `docs/figures/demo_*` (mục 6 notebook) |
 | 07 | • Trực nhánh phổ khi demo. | — | ⬜ |
 
-#### 👤 Đức — WebGIS Dashboard
+#### 👤 Đức — Giao diện WebGIS Dashboard (HTML/CSS)
 
-> #### Phần code WebGIS đã chuyển cho **Minh** triển khai; Đức phụ trách slide + báo cáo.
+> **Phân chia WebGIS:** Minh triển khai logic `web/js/main.js` (Leaflet, 4 lớp tile TiTiler, popup, biểu đồ, offline); Đức thiết kế và hoàn thiện giao diện `web/index.html`, `web/css/style.css`.
 
 | Ngày | Việc cụ thể | Output bàn giao | Xong |
 | :---: | :--- | :--- | :---: |
-| 01 | • `web/index.html`, `web/css/style.css`, `web/js/main.js`: Leaflet + OSM + Google Satellite, layout map + sidebar. | Khung web mở được trên trình duyệt. | ✅ |
-| 02 | • Layer Control (RGB/CIR/NDVI), thanh Opacity, khung legend. | `web/js/main.js` có layer control hoạt động. | ✅ |
-| 03 | • Nhúng 3 URL tile của Nam Anh; xử lý lỗi 404/CORS. | 3 lớp tile hiển thị trên bản đồ. | ✅ |
-| 04 | • Load `detections.geojson`, popup (lớp, confidence, tọa độ), style marker theo lớp. | Lớp AI hiển thị + click ra popup. | ✅ |
-| 05 | • Dashboard: đọc `lulc_summary.json`, vẽ bảng + biểu đồ (Chart.js). | Sidebar hiển thị tổng diện tích và % từng lớp. | ✅ |
-| 06 | • Responsive, tinh chỉnh UI, quay video demo 1–2 phút. | `docs/demo_video.mp4`. | 🔄 (UI xong, video chưa — kịch bản: `docs/demo_video_script.md`) |
+| 01 | • `web/index.html`: khung trang, topbar, sidebar, bản đồ; `web/css/style.css`: layout map + sidebar, theme tối. | Khung giao diện web mở được trên trình duyệt. | ✅ |
+| 02 | • CSS cho Layer Control (RGB/CIR/NDVI/NDRE), thanh Opacity, khung legend. | Panel điều khiển lớp bản đồ hiển thị đúng. | ✅ |
+| 03 | • Style trạng thái chip TiTiler, nút về vùng ảnh, legend gradient cho lớp ảnh. | Giao diện 4 lớp tile hiển thị rõ ràng. | ✅ |
+| 04 | • CSS popup đối tượng (bảng thông tin, thanh confidence), marker tán cọ. | Popup 289 polygon hiển thị đúng bố cục. | ✅ |
+| 05 | • CSS bảng thống kê LULC, biểu đồ vòng + biểu đồ confidence, thẻ số liệu. | Sidebar hiển thị đầy đủ bảng và biểu đồ. | ✅ |
+| 06 | • Responsive `< 980 px` (sidebar mobile, backdrop), tinh chỉnh UI, quay video demo 1–2 phút. | `docs/demo_video.mp4`. | 🔄 (UI xong, video chưa — kịch bản: `docs/demo_video_script.md`) |
 | 07 | • Demo chính thức. | — | ⬜ |
 
 ---
